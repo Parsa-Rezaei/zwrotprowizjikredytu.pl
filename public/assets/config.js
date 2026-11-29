@@ -25,16 +25,8 @@ window.KZP_CONFIG = Object.freeze({
     nip: ''
   }),
 
-  // Slot partnera (np. kancelaria – sankcja kredytu darmowego). Tylko adresy https://.
-  // Bez włączonego partnera wyświetla się neutralne „Miejsce dla partnera – kontakt”.
-  partner: Object.freeze({
-    enabled: false,
-    label: 'Reklama',
-    title: '',
-    text: '',
-    cta: 'Sprawdź',
-    url: ''
-  }),
+  // Serwis nie publikuje linków partnerskich ani afiliacyjnych (pożyczki, kredyty, pośrednicy).
+  // Reklamodawcy kontaktują się przez /kontakt.html.
 
   // Data ostatniego sprawdzenia stóp procentowych (RRRR-MM-DD), wyświetlana na stronie.
   ratesVerified: '',

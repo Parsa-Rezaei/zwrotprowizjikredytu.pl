@@ -35,7 +35,7 @@ export function buildCsp(h) {
   return [
     "default-src 'none'",
     `script-src 'self' ${h.script}`,
-    `style-src ${h.style}`,
+    `style-src 'self' ${h.style}`,
     "img-src 'self'",
     "connect-src 'self'",
     "base-uri 'none'",

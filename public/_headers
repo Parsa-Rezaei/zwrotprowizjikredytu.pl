@@ -4,7 +4,7 @@
 # connect-src 'self' – jedyne połączenie to /api/verify (weryfikacja płatności na tej samej domenie).
 # Przejście do płatności Stripe to zwykła nawigacja (nie wymaga zmian w CSP).
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-ZG0WMGwOF/zz+cXpDJqAUSF9vbskUpPVllRbqta4DrM='; style-src 'sha256-0ASWoKPOVmHYj2ExpDEWRzeEQuR86hrRbzePu7ENtkY='; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests; trusted-types kzp; require-trusted-types-for 'script'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-71TMxMa3BqYfOL6aUHxqiZwnXW68ahZNoYkr3x984EI='; style-src 'self' 'sha256-X6iIsCCsPH7EhR2m4gtGQ7isV5kCqI+ne2cCMGyRHlk='; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests; trusted-types kzp; require-trusted-types-for 'script'; frame-ancestors 'none'
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer

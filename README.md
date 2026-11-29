@@ -14,7 +14,7 @@ Prywatna aplikacja internetowa (jedna strona), która bezpłatnie oblicza **co d
 - Ostrzeżenia: możliwe przedawnienie, limit 255 550 zł, umowy sprzed 18.12.2011 r., sporny zwrot prowizji przy kredycie hipotecznym.
 - SEO: dane strukturalne `SoftwareApplication` i `FAQPage` (JSON-LD), widoczne FAQ, Open Graph.
 - Paywall Stripe (Payment Link, BLIK) weryfikowany przez Cloudflare Pages Function `functions/api/verify.js`; Regulamin i Polityka prywatności.
-- Miejsce na partnera (np. sankcja kredytu darmowego) – bez partnera neutralne pole „Miejsce dla partnera – kontakt”.
+- Boks „Twoja reklama tutaj” (tylko kontakt przez `/kontakt.html`) – bez linków partnerskich i afiliacyjnych. Telefon wyłącznie na `/kontakt.html`.
 
 ## Podstawa prawna (zweryfikowana)
 
@@ -35,7 +35,7 @@ Prywatna aplikacja internetowa (jedna strona), która bezpłatnie oblicza **co d
 - **Brak zewnętrznych CDN**: biblioteka pdfmake 0.2.23 jest serwowana z tej samej domeny i weryfikowana **SRI (sha384)**; CSS (Tailwind) jest skompilowany i wbudowany.
 - **Ścisła CSP** z sumami SHA-256 (bez `unsafe-inline` i `unsafe-eval`), **Trusted Types**, `frame-ancestors 'none'`, HSTS, `nosniff`, `no-referrer`, Permissions-Policy.
 - Brak `innerHTML` – cała treść wstawiana jako tekst; dane użytkownika są czyszczone ze znaków sterujących i znaków zmiany kierunku tekstu.
-- Adresy z konfiguracji (płatność, partner) muszą być `https://` – inne są ignorowane. Stan „opłacone” istnieje tylko w pamięci strony po odpowiedzi serwera – parametry w adresie ani wpisy w `localStorage` go nie dają.
+- Adresy z konfiguracji (płatność) muszą być `https://` – inne są ignorowane. Stan „opłacone” istnieje tylko w pamięci strony po odpowiedzi serwera – parametry w adresie ani wpisy w `localStorage` go nie dają.
 - Zapis w `localStorage` tylko po zaznaczeniu zgody; przycisk „Usuń wszystkie dane”.
 
 ## Struktura
@@ -43,7 +43,7 @@ Prywatna aplikacja internetowa (jedna strona), która bezpłatnie oblicza **co d
 ```
 public/                  ← to publikujesz (katalog wyjściowy hostingu)
   index.html             ← cała aplikacja (HTML + CSS + JS + JSON-LD), budowana przez scripts/build.mjs
-  assets/config.js       ← konfiguracja (cena, link płatności, sprzedawca, partner, stopy)
+  assets/config.js       ← konfiguracja (cena, link płatności, sprzedawca, stopy)
   vendor/                ← pdfmake 0.2.23 + czcionka Roboto (bez modyfikacji, z npm)
   _headers               ← nagłówki bezpieczeństwa (Cloudflare Pages / Netlify)
   robots.txt, sitemap.xml, favicon.svg, og-image.png
@@ -65,7 +65,6 @@ window.KZP_CONFIG = Object.freeze({
   paymentUrl: 'https://buy.stripe.com/…',        // Stripe Payment Link (pusty = sprzedaż wyłączona)
   verifyEndpoint: '/api/verify',                 // functions/api/verify.js
   seller: { name: '…', address: '…', email: 'kontakt@twojadomena.pl', nip: '' },
-  partner: { enabled: true, label: 'Reklama', title: '…', text: '…', cta: '…', url: 'https://partner.pl/…' },
   ratesVerified: '2026-11-30',
   extraRates: [ { od: '2026-11-05', procent: 9.00 } ]
 });
@@ -73,10 +72,10 @@ window.KZP_CONFIG = Object.freeze({
 
 - **Nigdy nie wpisuj tu kluczy Stripe** – plik jest publiczny.
 - `seller` – dane sprzedawcy wyświetlane w Regulaminie, Polityce prywatności i stopce.
-- `partner` – bez włączonego partnera (`enabled: true` + adres `https://`) wyświetla się neutralne pole „Miejsce dla partnera – kontakt”.
+- Serwis nie obsługuje linków partnerskich ani afiliacyjnych (pożyczki, kredyty, pośrednicy). Reklamodawcy piszą przez `/kontakt.html`.
 - `extraRates` – dopisz nową stopę odsetek za opóźnienie, gdy NBP zmieni stopę referencyjną (stopa referencyjna + 5,5). Przykład powyżej jest tylko ilustracją formatu – wpisuj wyłącznie rzeczywiste zmiany.
 - `ratesVerified` – data, w której ostatnio sprawdziłeś stopy (wyświetlana na stronie).
-- Zmieniając domenę, podmień `https://kalkulator-zwrotu-prowizji.pl` w `public/index.html`, `public/robots.txt` i `public/sitemap.xml`.
+- Zmieniając domenę, podmień `https://zwrotprowizjikredytu.pl` w `public/index.html`, `public/robots.txt`, `public/sitemap.xml`, `public/llms.txt`, `public/kontakt.html` i `public/.well-known/security.txt`.
 
 ## Płatność (paywall weryfikowany na serwerze)
 

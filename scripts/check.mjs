@@ -83,6 +83,22 @@ test('Płatność: config.js bez kluczy, funkcja weryfikująca z ceną 999 gr', 
   for (const bad of ['buyCoffee', 'buycoffee']) assert.ok(!html.includes(bad), `pozostałość: ${bad}`);
 });
 
+test('SEO/GEO: llms.txt, security.txt, 404, kontakt; telefon tylko na /kontakt; brak linków afiliacyjnych', () => {
+  const read = (f) => readFileSync(path.join(PUBLIC, f), 'utf8');
+  assert.ok(read('sitemap.xml').startsWith('<?xml'), 'sitemap.xml musi zaczynać się od <?xml');
+  assert.ok(/^# /.test(read('llms.txt')) && read('llms.txt').includes(`${ORIGIN}/`), 'llms.txt');
+  const sec = read('.well-known/security.txt');
+  assert.ok(/^Contact: /m.test(sec) && /^Expires: \d{4}-/m.test(sec), 'security.txt: Contact i Expires');
+  assert.ok(new Date(/^Expires: (.+)$/m.exec(sec)[1]) > new Date(), 'security.txt wygasł – przedłuż Expires');
+  assert.ok(read('404.html').includes('noindex'), '404.html z noindex');
+  const kontakt = read('kontakt.html');
+  assert.ok(kontakt.includes('Reklama i współpraca') && kontakt.includes('+48 579 139 744'), 'kontakt.html: sekcja reklamy i telefon');
+  assert.ok(!/579\s?139\s?744/.test(html), 'numer telefonu nie może być na stronie głównej');
+  assert.ok(html.includes('Twoja reklama tutaj') && html.includes('href="/kontakt.html"'), 'boks reklamowy prowadzi do /kontakt.html');
+  for (const f of ['index.html', 'kontakt.html', '404.html']) assert.ok(!/rel="[^"]*sponsored/.test(read(f)), `link afiliacyjny w ${f}`);
+  assert.ok(!/partner\s*:/.test(read('assets/config.js')), 'config.js bez slotu partnera');
+});
+
 // ---------- Obliczenia ----------
 const C = loadCalc(html);
 // Obiekty z kontekstu vm mają inne prototypy – porównujemy kopie.

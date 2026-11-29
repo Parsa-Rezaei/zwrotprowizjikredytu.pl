@@ -14,7 +14,9 @@ mkdirSync(tmp, { recursive: true });
 const contentFile = path.join(tmp, 'content.html');
 writeFileSync(contentFile, html.replace(STYLE_RE, '$1$3'));
 const configFile = path.join(tmp, 'tailwind.config.cjs');
-writeFileSync(configFile, `module.exports = { content: [${JSON.stringify(contentFile)}], theme: { extend: {} }, plugins: [] };\n`);
+// Podstrony (kontakt, 404) korzystają z tego samego CSS jako /assets/site.css.
+const pages = [contentFile, ...['kontakt.html', '404.html'].map((f) => path.join(ROOT, 'public', f))];
+writeFileSync(configFile, `module.exports = { content: ${JSON.stringify(pages)}, theme: { extend: {} }, plugins: [] };\n`);
 const outFile = path.join(tmp, 'app.css');
 execFileSync(process.execPath, [
   path.join(ROOT, 'node_modules', 'tailwindcss', 'lib', 'cli.js'),
@@ -23,6 +25,7 @@ execFileSync(process.execPath, [
 const css = readFileSync(outFile, 'utf8').trim();
 if (css.includes('</style')) throw new Error('Niedozwolona sekwencja w CSS');
 html = html.replace(STYLE_RE, (_, a, _b, c) => a + css + c);
+writeFileSync(path.join(ROOT, 'public', 'assets', 'site.css'), css + '\n');
 
 // 2. SRI bibliotek z public/vendor.
 html = html.replace(VENDOR_RE, (_, file) => `{ url: '${file}', sri: '${vendorSri(file)}' }`);

@@ -8,7 +8,7 @@ Plain-language, step-by-step. Do the steps in order. Nothing here requires progr
 
 - A finished website in the `public/` folder. The whole app is `public/index.html`.
 - It runs 100% in the visitor's browser. You store no customer data, so there is no customer database to leak.
-- Built-in money: the calculator is free; the finished PDF complaint costs **9.99 zł** (Stripe Payment Link, BLIK only), confirmed by a small server function (`functions/api/verify.js`) before the PDF is generated. Plus an advertising card for a partner (shows a neutral "Miejsce dla partnera – kontakt" box until you configure one). Sales stay **off** until you set your payment link and Cloudflare secrets.
+- Built-in money: the calculator is free; the finished PDF complaint costs **9.99 zł** (Stripe Payment Link, BLIK only), confirmed by a small server function (`functions/api/verify.js`) before the PDF is generated. Plus a "Twoja reklama tutaj" box that sends advertisers to `/kontakt.html` (phone +48 579 139 744 is shown only there). No affiliate links. Sales stay **off** until you set your payment link and Cloudflare secrets.
 - A safety check (`scripts/check.mjs`) and browser tests. Run `npm run build` before committing code changes; the Cloudflare build command stays empty.
 
 ### What I changed from your brief, and why
@@ -118,7 +118,6 @@ price: 9.99,
 paymentUrl: '',               // your Stripe Payment Link, e.g. 'https://buy.stripe.com/…'
 verifyEndpoint: '/api/verify',
 seller: { name: '…', address: '…', email: '…', nip: '' },
-partner: { enabled: false, label: 'Reklama', title: '', text: '', cta: 'Sprawdź', url: '' },
 ratesVerified: '',
 extraRates: []
 ```
@@ -134,13 +133,9 @@ Rules: keep the quotes and commas exactly as they are. Links must start with `ht
 5. Put the link URL into `paymentUrl` and your details into `seller` → **Commit changes**.
 6. Test once with a real BLIK payment, then refund it in Stripe. (For a dry run: Stripe test mode + `ALLOW_TEST_MODE=true`, removed afterwards.)
 
-### 5b. Partner advert – SKD / law-firm leads (usually your biggest income)
+### 5b. Advertising – direct deals only
 
-1. Find companies that handle **sankcja kredytu darmowego (SKD)** and Lexitor claims and that run an **affiliate or partner programme** (they pay per lead or per signed client). Search for terms like "program partnerski SKD" or "współpraca afiliacyjna sankcja kredytu darmowego", and contact them directly.
-2. Agree in writing on: the commission, how leads are counted, when payment is made, and that they comply with GDPR when handling the people you send.
-3. Note: Polish **advocates and legal advisers** have professional ethics rules that can restrict paying for client referrals. Many SKD firms are ordinary companies that buy claims, not law offices. Ask the partner how they are allowed to pay you.
-4. They give you a tracking link. Fill in the partner block in `config.js`: `enabled: true`, your own `title`, `text` and `cta`, and `url: 'https://…their link…'`.
-5. Keep `label: 'Reklama'`. Hidden advertising is an unfair market practice under Polish law, and the label protects you. The link automatically gets `rel="sponsored"` for Google.
+The site has no affiliate or partner links (no loans, credit, brokers or bank offers). Law firms that want to advertise contact you through `/kontakt.html` (WhatsApp/SMS +48 579 139 744). If you sell an ad, agree on it in writing and mark it clearly as „Reklama” – hidden advertising is an unfair market practice under Polish law.
 
 ### 5c. Your legal details (required)
 
@@ -221,6 +216,5 @@ and commits the result.
 - [ ] Custom domain connected, HTTPS works, securityheaders.com shows a top grade
 - [ ] `/api/verify?ping=1` returns `{"ready":true}`; `paymentUrl` set; one real BLIK purchase tested and refunded
 - [ ] `seller` name, address and email filled in
-- [ ] Partner link added (when you have a signed agreement)
 - [ ] Google Search Console verified, sitemap submitted
 - [ ] Monthly: NBP rate check → `extraRates` + `ratesVerified` + FAQ sentence

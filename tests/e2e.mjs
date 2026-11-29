@@ -53,6 +53,8 @@ page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') 
 page.on('pageerror', (e) => problems.push('pageerror: ' + e.message));
 page.on('dialog', (d) => { if (d.type() === 'alert') problems.push('alert: ' + d.message()); d.accept(); });
 await page.addInitScript(() => {
+  // Test wypełnia też pola z sekcji zwijanych („Więcej opcji”) – rozwijamy je jak użytkownik.
+  document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
   document.addEventListener('securitypolicyviolation', (e) => console.error('CSP violation: ' + e.violatedDirective + ' ' + e.blockedURI));
 });
 
@@ -62,9 +64,10 @@ try {
   const resp = await page.goto(base);
   assert.equal(resp.headers()['x-frame-options'], 'DENY');
   assert.equal(await page.locator('#app-error').isHidden(), true);
-  assert.equal(await page.locator('#partner').isHidden(), true, 'slot partnera ukryty bez konfiguracji');
-  assert.ok(await page.locator('#partner-empty').isVisible(), 'neutralne „Miejsce dla partnera” bez konfiguracji');
-  assert.ok((await page.locator('#partner-empty').innerText()).includes('Miejsce dla partnera – kontakt'));
+  assert.equal(await page.locator('[rel~="sponsored"]').count(), 0, 'brak linków partnerskich / afiliacyjnych');
+  assert.ok((await page.locator('#ad-title').innerText()).includes('Twoja reklama tutaj'));
+  assert.ok(await page.locator('a[href="/kontakt.html"]').count() >= 2, 'reklama i stopka prowadzą do /kontakt.html');
+  assert.ok(!(await page.locator('body').innerText()).includes('579'), 'brak numeru telefonu na stronie głównej');
   assert.equal(await page.locator('[data-price]').first().innerText(), '9,99\u00a0zł');
   assert.equal(await page.evaluate(() => localStorage.length), 0);
 
@@ -181,28 +184,16 @@ try {
   assert.equal(await page.locator('#portfolio-list svg').count(), 0);
   assert.equal(await page.evaluate(() => ({}).polluted), undefined);
 
-  step = 'konfiguracja: partner (tylko https) i dane sprzedawcy';
+  step = 'konfiguracja: dane sprzedawcy; stary klucz partner jest ignorowany';
   const CONFIG_SRC = readFileSync(path.join(PUBLIC, 'assets', 'config.js'), 'utf8');
-  const withConfig = (partnerUrl) => CONFIG_SRC
+  const cfgBody = CONFIG_SRC
     .replace(/paymentUrl: '[^']*'/, "paymentUrl: ''")
-    .replace('enabled: false', 'enabled: true')
-    .replace("title: ''", "title: 'Partner testowy'")
-    .replace("url: ''", `url: '${partnerUrl}'`)
-    .replace(/(seller: Object\.freeze\(\{\s*name: )'[^']*'/, "$1'Jan Nowak'")
-    .replace(/(address: '[^']*',\s*email: )'[^']*'/, "$1'kontakt@example.com'");
-  let cfgBody = withConfig('https://partner.example.com/skd?utm_source=kzp');
+    .replace('ratesVerified:', "partner: { enabled: true, title: 'X', url: 'https://partner.example.com/' },\n  ratesVerified:")
+    .replace(/(seller: Object\.freeze\(\{\s*name: )'[^']*'/, "$1'Jan Nowak'");
   await page.route('**/assets/config.js', (route) => route.fulfill({ status: 200, contentType: 'text/javascript; charset=utf-8', body: cfgBody }));
   await page.goto(base);
-  assert.ok(await page.locator('#partner').isVisible(), 'partner z poprawnym adresem https powinien być widoczny');
-  assert.ok(await page.locator('#partner-empty').isHidden());
-  assert.equal(await page.getAttribute('#partner-link', 'href'), 'https://partner.example.com/skd?utm_source=kzp');
-  assert.equal(await page.getAttribute('#partner-link', 'rel'), 'sponsored noopener noreferrer');
-  assert.equal(await page.getAttribute('#footer-contact', 'href'), 'mailto:kontakt@example.com');
+  assert.equal(await page.locator('a[href^="https://partner.example.com"]').count(), 0, 'link partnera nie może się pojawić');
   assert.ok((await page.locator('#regulamin').innerText()).includes('Jan Nowak'));
-  cfgBody = withConfig('javascript:alert(1)');
-  await page.goto(base);
-  assert.equal(await page.locator('#partner').isHidden(), true, 'partner z adresem javascript: nie może się pokazać');
-  assert.ok(await page.locator('#partner-empty').isVisible());
   await page.unroute('**/assets/config.js');
 
   step = 'widok mobilny';
@@ -241,6 +232,7 @@ try {
   pp.on('download', () => { downloads++; });
   pp.on('dialog', (d) => d.accept());
   await pp.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
     document.addEventListener('securitypolicyviolation', (e) => console.error('CSP violation: ' + e.violatedDirective + ' ' + e.blockedURI));
   });
 

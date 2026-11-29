@@ -1,0 +1,17 @@
+# zwrotprowizjikredytu.pl
+
+> Bezpłatny kalkulator zwrotu prowizji i kosztów pozaodsetkowych po wcześniejszej spłacie lub konsolidacji kredytu (art. 49 ustawy o kredycie konsumenckim, wyrok TSUE C-383/18 Lexitor). Liczy co do dnia metodą liniową, dolicza odsetki ustawowe za opóźnienie i tworzy reklamację z wezwaniem do zapłaty w PDF. Działa w przeglądarce – dane nie są wysyłane na serwer.
+
+## Najważniejsze informacje
+
+- Wzór: zwrot = (prowizja + inne koszty pobrane z góry) × dni skrócone ÷ dni pierwotne, z zaokrągleniem do grosza.
+- Dotyczy kredytów konsumenckich zawartych od 18.12.2011 r. do 255 550 zł; dla kredytów hipotecznych (od 22.07.2017 r., art. 39 ustawy o kredycie hipotecznym) zwrot jednorazowej prowizji jest sporny (TSUE C-555/21).
+- Bank ma 14 dni na rozliczenie po spłacie całości (art. 52 ustawy o kredycie konsumenckim); potem należą się odsetki ustawowe za opóźnienie (art. 481 KC).
+- Bank odpowiada na reklamację w 30 dni, w skomplikowanych sprawach do 60 dni (art. 6–8 ustawy o rozpatrywaniu reklamacji przez podmioty rynku finansowego).
+- Kalkulator i wyliczenia są bezpłatne; gotowe pismo PDF jest płatne jednorazowo.
+- Narzędzie nie stanowi porady prawnej.
+
+## Strony
+
+- [Kalkulator](https://zwrotprowizjikredytu.pl/): kalkulator, metoda obliczeń, podstawa prawna, FAQ, regulamin i polityka prywatności
+- [Kontakt i reklama](https://zwrotprowizjikredytu.pl/kontakt)
