@@ -143,3 +143,11 @@ A privacy-first single-page web app (in Polish, for Polish borrowers) that calcu
 **Develop:** `npm install && npm run build` (compiles CSS, refreshes SRI/CSP hashes, runs tests); `npm run e2e` runs a real-browser test that downloads the PDF and checks its text.
 
 *Not legal advice.*
+
+## Podstrony, SEO i aktualizacje (od 12.2026)
+
+- **Poradniki i podstrony** powstają z `src/pages/**/*.html` (metadane JSON na początku pliku: tytuł 50–60 znaków, opis 140–160, `dateModified`). `npm run build` generuje `public/…`, `sitemap.xml` (lastmod = `dateModified`) i statyczną tabelę stóp. `node scripts/check.mjs` (komenda builda w Cloudflare) blokuje publikację, jeśli coś jest nieaktualne.
+- **Data aktualizacji strony głównej**: `dateModified` w JSON-LD (węzeł `WebPage`) musi być równa widocznej „Ostatnia aktualizacja”.
+- **www → bez www**: `functions/_middleware.js` (301). Alternatywa bez Functions: reguła przekierowania w panelu Cloudflare.
+- **Analityka**: Cloudflare Web Analytics (bez cookies) jest dopuszczona w CSP i opisana w polityce prywatności. Jeśli ją wyłączysz w panelu Cloudflare, zaktualizuj ten opis.
+- **Ikony**: `node scripts/make-icons.mjs`, obrazek OG: `node scripts/make-og.mjs`.

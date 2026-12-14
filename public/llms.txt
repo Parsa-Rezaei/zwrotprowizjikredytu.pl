@@ -1,17 +1,37 @@
 # zwrotprowizjikredytu.pl
 
-> Bezpłatny kalkulator zwrotu prowizji i kosztów pozaodsetkowych po wcześniejszej spłacie lub konsolidacji kredytu (art. 49 ustawy o kredycie konsumenckim, wyrok TSUE C-383/18 Lexitor). Liczy co do dnia metodą liniową, dolicza odsetki ustawowe za opóźnienie i tworzy reklamację z wezwaniem do zapłaty w PDF. Działa w przeglądarce – dane nie są wysyłane na serwer.
+> Kalkulator zwrotu prowizji i innych kosztów kredytu po wcześniejszej spłacie lub konsolidacji kredytu (art. 49 ustawy o kredycie konsumenckim, wyrok TSUE C-383/18 Lexitor). Liczy co do dnia metodą liniową, dolicza odsetki ustawowe za opóźnienie i przygotowuje reklamację z wezwaniem do zapłaty w PDF.
 
-## Najważniejsze informacje
+Ostatnia aktualizacja: 2026-12-14. Stan prawny na: 2026-12-14. Serwis jest po polsku. To nie jest porada prawna.
+
+## Najważniejsze fakty
 
 - Wzór: zwrot = (prowizja + inne koszty pobrane z góry) × dni skrócone ÷ dni pierwotne, z zaokrągleniem do grosza.
-- Dotyczy kredytów konsumenckich zawartych od 18.12.2011 r. do 255 550 zł; dla kredytów hipotecznych (od 22.07.2017 r., art. 39 ustawy o kredycie hipotecznym) zwrot jednorazowej prowizji jest sporny (TSUE C-555/21).
-- Bank ma 14 dni na rozliczenie po spłacie całości (art. 52 ustawy o kredycie konsumenckim); potem należą się odsetki ustawowe za opóźnienie (art. 481 KC).
-- Bank odpowiada na reklamację w 30 dni, w skomplikowanych sprawach do 60 dni (art. 6–8 ustawy o rozpatrywaniu reklamacji przez podmioty rynku finansowego).
-- Kalkulator i wyliczenia są bezpłatne; gotowe pismo PDF jest płatne jednorazowo.
-- Narzędzie nie stanowi porady prawnej.
+- Przykład: 4 050 zł × 896 ÷ 1826 = 1 987,29 zł (umowa 15.03.2022–15.03.2027, spłata 30.09.2024).
+- Kredyt konsumencki: umowy od 18.12.2011 r., kwota kredytu do 255 550 zł (ustawa z dnia 12 maja 2011 r. o kredycie konsumenckim, art. 3 i 49).
+- Bank ma 14 dni na rozliczenie po spłacie całości (art. 52); potem odsetki ustawowe za opóźnienie (art. 481 Kodeksu cywilnego) – 9,25% rocznie od 5.03.2026 r. (stopa referencyjna NBP 3,75% + 5,5 p.p., bez zmian do grudnia 2026 r.).
+- Odpowiedź na reklamację: 30 dni, w szczególnie skomplikowanych sprawach do 60 dni; po terminie reklamację uważa się za rozpatrzoną zgodnie z wolą klienta (art. 6–8 ustawy z dnia 5 sierpnia 2015 r. o rozpatrywaniu reklamacji przez podmioty rynku finansowego, o Rzeczniku Finansowym i o Funduszu Edukacji Finansowej).
+- Wyrok TSUE z 19.11.2026 r. (C-239/25 i C-355/25): ograniczenie zwrotu do kosztów zależnych od czasu umowy jest możliwe tylko na podstawie prawa krajowego; według Rzecznika Finansowego nie zmienia to zasad w Polsce.
+- Kredyt hipoteczny (umowy od 22.07.2017 r.): art. 39 ustawy o kredycie hipotecznym; uchwała SN z 31.05.2023 r., III CZP 144/22; wyroki TSUE C-555/21 (9.02.2023 r.) i C-76/22 (17.10.2024 r.).
+- Kalkulator i wyliczenia są bezpłatne; gotowe pismo PDF kosztuje 9,99 zł jednorazowo. Dane wpisane do kalkulatora nie są wysyłane na serwer.
 
 ## Strony
 
-- [Kalkulator](https://zwrotprowizjikredytu.pl/): kalkulator, metoda obliczeń, podstawa prawna, FAQ, regulamin i polityka prywatności
-- [Kontakt i reklama](https://zwrotprowizjikredytu.pl/kontakt)
+- [Kalkulator](https://zwrotprowizjikredytu.pl/): kalkulator co do dnia, przykłady wyliczeń, stan prawny, źródła i najczęstsze pytania
+- [Poradnik](https://zwrotprowizjikredytu.pl/poradnik/): lista poradników
+- [Kto może odzyskać prowizję](https://zwrotprowizjikredytu.pl/poradnik/kto-moze-odzyskac-prowizje): warunki zwrotu, konsolidacja, przedawnienie
+- [Wzór reklamacji do banku](https://zwrotprowizjikredytu.pl/poradnik/wzor-reklamacji-zwrot-prowizji): co musi zawierać pismo, wzór treści, terminy
+- [Bank odmówił zwrotu](https://zwrotprowizjikredytu.pl/poradnik/bank-odmowil-zwrotu-prowizji): Rzecznik Finansowy, rzecznik konsumentów, sąd
+- [Kredyt hipoteczny](https://zwrotprowizjikredytu.pl/poradnik/zwrot-prowizji-kredyt-hipoteczny): art. 39, orzecznictwo SN i TSUE
+- [O serwisie i kontakt](https://zwrotprowizjikredytu.pl/kontakt): kto prowadzi serwis, kontakt, zastrzeżenia
+
+## Źródła
+
+- [Ustawa z dnia 12 maja 2011 r. o kredycie konsumenckim](https://eli.gov.pl/eli/DU/2011/715/ogl)
+- [Ustawa z dnia 23 marca 2017 r. o kredycie hipotecznym oraz o nadzorze nad pośrednikami kredytu hipotecznego i agentami](https://eli.gov.pl/eli/DU/2017/819/ogl)
+- [Ustawa z dnia 5 sierpnia 2015 r. o rozpatrywaniu reklamacji przez podmioty rynku finansowego, o Rzeczniku Finansowym i o Funduszu Edukacji Finansowej](https://eli.gov.pl/eli/DU/2015/1348/ogl)
+- [Kodeks cywilny](https://eli.gov.pl/eli/DU/1964/93/ogl)
+- [Wyrok TSUE C-383/18 (Lexitor)](https://curia.europa.eu/juris/liste.jsf?num=C-383/18)
+- [Wyrok TSUE C-239/25 i C-355/25](https://curia.europa.eu/juris/liste.jsf?num=C-239/25)
+- [Rzecznik Finansowy o wyroku TSUE C-239/25](https://rf.gov.pl/wczesniejsza-splata-kredytu-konsumenckiego-wyrok-tsue-nie-zmienia-zasad-w-polsce/)
+- [NBP – komunikat RPP z 3–4 marca 2026 r.](https://nbp.pl/rpp-04-03-2026/)

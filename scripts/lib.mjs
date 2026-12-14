@@ -34,10 +34,12 @@ export function inlineHashes(html) {
 export function buildCsp(h) {
   return [
     "default-src 'none'",
-    `script-src 'self' ${h.script}`,
+    // Cloudflare Web Analytics (wstrzykiwany przez Cloudflare, bez cookies) – jedyny skrypt spoza domeny.
+    `script-src 'self' ${h.script} https://static.cloudflareinsights.com`,
     `style-src 'self' ${h.style}`,
     "img-src 'self'",
-    "connect-src 'self'",
+    "connect-src 'self' https://cloudflareinsights.com",
+    "manifest-src 'self'",
     "base-uri 'none'",
     "form-action 'none'",
     "object-src 'none'",

@@ -5,6 +5,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
+import { buildPages, sitemapFor, datePL } from './site.mjs';
 import { ROOT, PUBLIC, INDEX, HEADERS, CSP_RE, HEADER_CSP_RE, VENDOR_RE, inlineHashes, buildCsp, headerCsp, vendorSri, loadCalc } from './lib.mjs';
 
 const html = readFileSync(INDEX, 'utf8');
@@ -41,7 +42,9 @@ test('Brak placeholderów BUILD i niebezpiecznych konstrukcji', () => {
   const srcs = [...html.matchAll(/<script[^>]+src="([^"]*)"/g)].map((x) => x[1]);
   assert.deepEqual(srcs, ['assets/config.js'], 'w HTML dozwolony jest tylko <script src="assets/config.js"> (biblioteki ładowane są dynamicznie z SRI)');
   const own = ORIGIN.replace(/^https:\/\//, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const ext = new RegExp(`https?:\\/\\/(?!schema\\.org|tailwindcss\\.com\\*\\/|${own}\\/)[a-z0-9.-]+`, 'i');
+  // Dozwolone: własna domena, źródła prawa (ELI, CURIA, EUR-Lex, RF, NBP), serwis siostrzany, analityka Cloudflare.
+  const ok = ['schema\\.org', 'tailwindcss\\.com\\*\\/', own + '\\/', 'eli\\.gov\\.pl\\/', 'curia\\.europa\\.eu\\/', 'eur-lex\\.europa\\.eu\\/', 'rf\\.gov\\.pl\\/', 'nbp\\.pl\\/', 'ewidencjasprzedazy\\.pl\\/', 'static\\.cloudflareinsights\\.com', 'cloudflareinsights\\.com'].join('|');
+  const ext = new RegExp(`https?:\\/\\/(?!${ok})[a-z0-9.-]+`, 'i');
   assert.ok(!ext.test(html), 'nieoczekiwany zewnętrzny adres w index.html');
 });
 test('Domena jest spójna: canonical, og:url, og:image, JSON-LD, robots.txt, sitemap.xml', () => {
@@ -94,9 +97,57 @@ test('SEO/GEO: llms.txt, security.txt, 404, kontakt; telefon tylko na /kontakt; 
   const kontakt = read('kontakt.html');
   assert.ok(kontakt.includes('Reklama i współpraca') && kontakt.includes('+48 579 139 744'), 'kontakt.html: sekcja reklamy i telefon');
   assert.ok(!/579\s?139\s?744/.test(html), 'numer telefonu nie może być na stronie głównej');
-  assert.ok(html.includes('Twoja reklama tutaj') && html.includes('href="/kontakt.html"'), 'boks reklamowy prowadzi do /kontakt.html');
-  for (const f of ['index.html', 'kontakt.html', '404.html']) assert.ok(!/rel="[^"]*sponsored/.test(read(f)), `link afiliacyjny w ${f}`);
+  assert.ok(html.includes('Twoja reklama tutaj') && html.includes('href="/kontakt"'), 'boks reklamowy prowadzi do /kontakt');
+  for (const f of ['index.html', 'kontakt.html', '404.html', ...buildPages().map((x) => x.rel)]) assert.ok(!/rel="[^"]*sponsored/.test(read(f)), `link afiliacyjny w ${f}`);
   assert.ok(!/partner\s*:/.test(read('assets/config.js')), 'config.js bez slotu partnera');
+});
+
+test('Podstrony i sitemap.xml są aktualne (npm run build)', () => {
+  for (const p of buildPages()) assert.equal(readFileSync(path.join(PUBLIC, p.rel), 'utf8'), p.html, `nieaktualna public/${p.rel}`);
+  assert.equal(readFileSync(path.join(PUBLIC, 'sitemap.xml'), 'utf8'), sitemapFor(html), 'nieaktualny sitemap.xml');
+});
+test('SEO każdej strony: lang=pl, 1×h1, tytuł 50–60, opis 140–160, canonical https, JSON-LD, data aktualizacji', () => {
+  const pages = [{ rel: 'index.html', html, url: '/', noindex: false }, ...buildPages().map((p) => ({ rel: p.rel, html: p.html, url: p.meta.url, noindex: !!p.meta.noindex, dm: p.meta.dateModified }))];
+  const titles = new Set();
+  for (const p of pages) {
+    const h = p.html, n = p.rel;
+    assert.ok(h.startsWith('<!doctype html>\n<html lang="pl">'), `${n}: lang=pl`);
+    assert.equal((h.match(/<h1[\s>]/g) || []).length, 1, `${n}: dokładnie jeden h1`);
+    const t = /<title>([^<]*)<\/title>/.exec(h)[1], d = /<meta name="description" content="([^"]*)"/.exec(h)[1];
+    assert.ok(!titles.has(t), `${n}: tytuł nieunikalny`); titles.add(t);
+    const jsonld = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+    if (p.noindex) { assert.ok(h.includes('noindex'), `${n}: noindex`); continue; }
+    assert.ok(t.length >= 50 && t.length <= 60, `${n}: tytuł ${t.length} znaków`);
+    assert.ok(d.length >= 140 && d.length <= 160, `${n}: opis ${d.length} znaków`);
+    assert.ok(!/noindex/.test(h), `${n}: przypadkowe noindex`);
+    assert.ok(h.includes(`<link rel="canonical" href="${ORIGIN}${p.url}">`), `${n}: canonical`);
+    for (const k of ['og:title', 'og:description', 'og:image', 'og:url', 'twitter:card', 'apple-touch-icon', 'site.webmanifest']) assert.ok(h.includes(k), `${n}: brak ${k}`);
+    assert.ok(h.includes('<meta property="og:locale" content="pl_PL">'), `${n}: og:locale`);
+    assert.ok(jsonld.length > 0, `${n}: brak JSON-LD`);
+    const flat = JSON.stringify(jsonld);
+    assert.ok(!/aggregateRating|"Review"/.test(flat), `${n}: niedozwolone oceny/recenzje`);
+    const dm = p.dm || /"dateModified": "(\d{4}-\d{2}-\d{2})"/.exec(h)[1];
+    assert.ok(flat.includes(`"dateModified":"${dm}"`), `${n}: dateModified w JSON-LD`);
+    assert.ok(h.includes(`Ostatnia aktualizacja: <time datetime="${dm}">${datePL(dm)}</time>`), `${n}: widoczna data = dateModified`);
+    if (n !== 'index.html') assert.ok(flat.includes('"BreadcrumbList"'), `${n}: BreadcrumbList`);
+    if (n.startsWith('poradnik/') && n !== 'poradnik/index.html') assert.ok(flat.includes('"@type":"Article"'), `${n}: Article`);
+    assert.ok((h.match(/ewidencjasprzedazy\.pl\//g) || []).length <= 1, `${n}: najwyżej 1 link do serwisu siostrzanego`);
+    assert.ok(!/(pożyczk|kredyt)[^<]{0,40}<\/a>/i.test(h.replace(/<a[^>]*href="(\/|#)[^"]*"[^>]*>[^<]*<\/a>/g, '').replace(/<a[^>]*href="https:\/\/(eli|curia|eur-lex|rf\.gov|nbp)[^"]*"[^>]*>[^<]*<\/a>/g, '')), `${n}: link do oferty kredytu/pożyczki`);
+  }
+  const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+  const types = JSON.stringify(ld);
+  for (const t of ['"WebSite"', '"Organization"', '"WebApplication"', '"FAQPage"', '"WebPage"']) assert.ok(types.includes(t), `index: brak ${t}`);
+  assert.ok(/"price":"9\.99","priceCurrency":"PLN"/.test(types), 'index: oferta PDF 9.99 PLN');
+  const faq = ld.find((x) => x['@type'] === 'FAQPage').mainEntity.length;
+  assert.ok(faq >= 8 && faq <= 12, `FAQ: ${faq} pytań`);
+});
+test('robots.txt: wszystko dozwolone, Sitemap, boty AI i wyszukiwarek nie są blokowane', () => {
+  const r = readFileSync(path.join(PUBLIC, 'robots.txt'), 'utf8');
+  assert.ok(!/Disallow:\s*\S/.test(r), 'robots.txt blokuje ścieżki');
+  for (const b of ['Googlebot', 'Bingbot', 'OAI-SearchBot', 'ChatGPT-User', 'PerplexityBot', 'Claude-SearchBot', 'Claude-User', 'Applebot']) assert.ok(new RegExp(`User-agent: ${b}\\nAllow: /`).test(r), `robots.txt: ${b}`);
+  assert.ok(r.includes(`Sitemap: ${ORIGIN}/sitemap.xml`));
+  const llms = readFileSync(path.join(PUBLIC, 'llms.txt'), 'utf8');
+  for (const k of ['# zwrotprowizjikredytu.pl', '## Strony', '## Źródła', 'Ostatnia aktualizacja: ']) assert.ok(llms.includes(k), `llms.txt: ${k}`);
 });
 
 // ---------- Obliczenia ----------
@@ -208,6 +259,17 @@ test('Tabela stóp i dodatkowe stawki z konfiguracji', () => {
   assert.equal(ext.rates.length, 27);
   assert.equal(ext.rates[26].bp, 900);
   assert.equal(ext.rejected, 3);
+});
+test('Przykłady wyliczeń na stronie zgadzają się z kalkulatorem', () => {
+  const ex = [
+    [{ type: 'konsumencki', startDay: D('2022-03-15'), plannedDay: D('2027-03-15'), actualDay: D('2024-09-30'), commission: 345000, otherFees: 60000, refunded: 0, creditAmount: 0 }, [1826, 930, 896, 198729, 43410]],
+    [{ type: 'konsumencki', startDay: D('2023-06-01'), plannedDay: D('2026-06-01'), actualDay: D('2024-12-01'), commission: 240000, otherFees: 0, refunded: 0, creditAmount: 0 }, [1096, 549, 547, 119781, 23876]]
+  ];
+  for (const [L, [tot, used, sh, refund, interest]] of ex) {
+    const r = C.computeLoan(L, { docDay: D('2026-12-13'), rates: RATES });
+    assert.deepEqual([r.totalDays, r.usedDays, r.shortenedDays, r.refund, r.interest], [tot, used, sh, refund, interest]);
+  }
+  for (const s of ['1 987,29 zł', '434,10 zł', '2 421,39 zł', '1 197,81 zł', '238,76 zł', '1 436,57 zł']) assert.ok(html.includes(s), `brak w przykładach: ${s}`);
 });
 test('Odsetki dla jednego okresu: 1000 zł × 9,25% × 365 dni = 92,50 zł', () => {
   const it = C.computeInterest(100000, D('2026-03-05'), D('2027-03-04'), RATES);

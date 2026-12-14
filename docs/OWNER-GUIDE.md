@@ -218,3 +218,9 @@ and commits the result.
 - [ ] `seller` name, address and email filled in
 - [ ] Google Search Console verified, sitemap submitted
 - [ ] Monthly: NBP rate check → `extraRates` + `ratesVerified` + FAQ sentence
+
+## 12. Keeping content current (added 12.2026)
+
+- Guide pages live in `src/pages/poradnik/*.html`. After editing one, change its `dateModified` and run `npm run build` (or ask a developer). The build updates the sitemap automatically.
+- When you update the home page text, update `dateModified` in its JSON-LD (`WebPage`) and the visible "Ostatnia aktualizacja" date. The safety check compares them.
+- Watch for: NBP rate decisions, the new consumer credit act (CCD2 – not passed as of 14.12.2026), and court practice after the EU Court ruling C-239/25 of 19.11.2026.

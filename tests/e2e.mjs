@@ -66,7 +66,7 @@ try {
   assert.equal(await page.locator('#app-error').isHidden(), true);
   assert.equal(await page.locator('[rel~="sponsored"]').count(), 0, 'brak linków partnerskich / afiliacyjnych');
   assert.ok((await page.locator('#ad-title').innerText()).includes('Twoja reklama tutaj'));
-  assert.ok(await page.locator('a[href="/kontakt.html"]').count() >= 2, 'reklama i stopka prowadzą do /kontakt.html');
+  assert.ok(await page.locator('a[href="/kontakt"]').count() >= 2, 'reklama i stopka prowadzą do /kontakt');
   assert.ok(!(await page.locator('body').innerText()).includes('579'), 'brak numeru telefonu na stronie głównej');
   assert.equal(await page.locator('[data-price]').first().innerText(), '9,99\u00a0zł');
   assert.equal(await page.evaluate(() => localStorage.length), 0);

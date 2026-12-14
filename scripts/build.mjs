@@ -5,8 +5,19 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { ROOT, INDEX, HEADERS, STYLE_RE, CSP_RE, HEADER_CSP_RE, VENDOR_RE, inlineHashes, buildCsp, headerCsp, vendorSri } from './lib.mjs';
+import { buildPages, sitemapFor, ratesRowsFor, RATES_BODY_RE } from './site.mjs';
 
 let html = readFileSync(INDEX, 'utf8');
+
+// 0. Podstrony z src/pages (wspólny szablon), statyczna tabela stóp (czytelna bez JavaScriptu) i sitemap.xml.
+const generated = buildPages();
+for (const p of generated) {
+  const out = path.join(ROOT, 'public', p.rel);
+  mkdirSync(path.dirname(out), { recursive: true });
+  writeFileSync(out, p.html);
+}
+html = html.replace(RATES_BODY_RE, (_, a, _b, c) => a + ratesRowsFor(html) + c);
+writeFileSync(path.join(ROOT, 'public', 'sitemap.xml'), sitemapFor(html));
 
 // 1. Tailwind: skanujemy index.html bez dotychczasowego CSS, żeby wynik był powtarzalny.
 const tmp = path.join(ROOT, '.build');
@@ -14,8 +25,8 @@ mkdirSync(tmp, { recursive: true });
 const contentFile = path.join(tmp, 'content.html');
 writeFileSync(contentFile, html.replace(STYLE_RE, '$1$3'));
 const configFile = path.join(tmp, 'tailwind.config.cjs');
-// Podstrony (kontakt, 404) korzystają z tego samego CSS jako /assets/site.css.
-const pages = [contentFile, ...['kontakt.html', '404.html'].map((f) => path.join(ROOT, 'public', f))];
+// Podstrony korzystają z tego samego CSS jako /assets/site.css.
+const pages = [contentFile, ...generated.map((p) => path.join(ROOT, 'public', p.rel))];
 writeFileSync(configFile, `module.exports = { content: ${JSON.stringify(pages)}, theme: { extend: {} }, plugins: [] };\n`);
 const outFile = path.join(tmp, 'app.css');
 execFileSync(process.execPath, [
