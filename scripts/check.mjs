@@ -102,6 +102,10 @@ test('SEO/GEO: llms.txt, security.txt, 404, kontakt; telefon tylko na /kontakt; 
   assert.ok(!/partner\s*:/.test(read('assets/config.js')), 'config.js bez slotu partnera');
 });
 
+test('Brak tekstów-zaślepek w HTML (widocznych bez JavaScript)', () => {
+  const bad = /\[imię i nazwisko|\[adres\]|\[e-mail\]|\[uzupełnij|TWOJA-DOMENA|Wzór regulaminu|Wzór polityki|\[\[|<span data-seller="[a-z]+">\[/i;
+  for (const [n, h] of [['index.html', html], ...buildPages().map((p) => [p.rel, p.html])]) assert.ok(!bad.test(h.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '')), `zaślepka w ${n}`);
+});
 test('Podstrony i sitemap.xml są aktualne (npm run build)', () => {
   for (const p of buildPages()) assert.equal(readFileSync(path.join(PUBLIC, p.rel), 'utf8'), p.html, `nieaktualna public/${p.rel}`);
   assert.equal(readFileSync(path.join(PUBLIC, 'sitemap.xml'), 'utf8'), sitemapFor(html), 'nieaktualny sitemap.xml');
