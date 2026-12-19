@@ -106,6 +106,12 @@ test('Brak tekstów-zaślepek w HTML (widocznych bez JavaScript)', () => {
   const bad = /\[imię i nazwisko|\[adres\]|\[e-mail\]|\[uzupełnij|TWOJA-DOMENA|Wzór regulaminu|Wzór polityki|\[\[|<span data-seller="[a-z]+">\[/i;
   for (const [n, h] of [['index.html', html], ...buildPages().map((p) => [p.rel, p.html])]) assert.ok(!bad.test(h.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '')), `zaślepka w ${n}`);
 });
+test('Adresy e-mail w HTML są chronione przed Cloudflare Email Obfuscation (skrypt łamie CSP)', () => {
+  for (const [n, h] of [['index.html', html], ...buildPages().map((p) => [p.rel, p.html])]) {
+    const body = h.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<!--email_off-->[\s\S]*?<!--\/email_off-->/g, '');
+    assert.ok(!/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[a-z]{2,}/.test(body), `${n}: e-mail poza <!--email_off-->`);
+  }
+});
 test('Podstrony i sitemap.xml są aktualne (npm run build)', () => {
   for (const p of buildPages()) assert.equal(readFileSync(path.join(PUBLIC, p.rel), 'utf8'), p.html, `nieaktualna public/${p.rel}`);
   assert.equal(readFileSync(path.join(PUBLIC, 'sitemap.xml'), 'utf8'), sitemapFor(html), 'nieaktualny sitemap.xml');
