@@ -196,6 +196,19 @@ try {
   assert.ok((await page.locator('#regulamin').innerText()).includes('Jan Nowak'));
   await page.unroute('**/assets/config.js');
 
+  step = 'stopka: Regulamin i Polityka prywatności otwierają się (bez pomocnika rozwijającego wszystko)';
+  const fp = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  fp.on('pageerror', (e) => problems.push('footer pageerror: ' + e.message));
+  for (const [label, id] of [['Regulamin', 'regulamin'], ['Polityka prywatności', 'prywatnosc']]) {
+    await fp.goto(base);
+    await fp.click(`footer a:has-text("${label}")`);
+    await fp.waitForFunction((x) => document.getElementById(x).open, id);
+    assert.ok((await fp.locator('#' + id + ' > div').first().innerText()).length > 200, `${label}: treść widoczna po kliknięciu`);
+    await fp.goto(base + '#' + id);
+    assert.ok(await fp.$eval('#' + id, (d) => d.open), `${label}: otwiera się z adresu /#${id}`);
+  }
+  await fp.close();
+
   step = 'widok mobilny';
   const mob = await browser.newPage({ viewport: { width: 375, height: 800 } });
   mob.on('pageerror', (e) => problems.push('mobile pageerror: ' + e.message));

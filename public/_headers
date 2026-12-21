@@ -4,7 +4,7 @@
 # connect-src 'self' – jedyne połączenie to /api/verify (weryfikacja płatności na tej samej domenie).
 # Przejście do płatności Stripe to zwykła nawigacja (nie wymaga zmian w CSP).
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-7nAbPUlwH9febhpTR4V7pNHUkYJbgeou0CIMTOqn0uk=' https://static.cloudflareinsights.com; style-src 'self' 'sha256-ClCP2fKpHOv04PMc3ZZybOztQ336+105tMm/m0YaHRc='; img-src 'self'; connect-src 'self' https://cloudflareinsights.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests; trusted-types kzp; require-trusted-types-for 'script'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-jmgVSKg6329y6NBzbu8XrovwrJbvVYsd1q4lfWpel20=' https://static.cloudflareinsights.com; style-src 'self' 'sha256-ClCP2fKpHOv04PMc3ZZybOztQ336+105tMm/m0YaHRc='; img-src 'self'; connect-src 'self' https://cloudflareinsights.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests; trusted-types kzp; require-trusted-types-for 'script'; frame-ancestors 'none'
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer

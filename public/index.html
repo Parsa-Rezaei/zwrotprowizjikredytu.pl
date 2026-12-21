@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-7nAbPUlwH9febhpTR4V7pNHUkYJbgeou0CIMTOqn0uk=' https://static.cloudflareinsights.com; style-src 'self' 'sha256-ClCP2fKpHOv04PMc3ZZybOztQ336+105tMm/m0YaHRc='; img-src 'self'; connect-src 'self' https://cloudflareinsights.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests; trusted-types kzp; require-trusted-types-for 'script'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-jmgVSKg6329y6NBzbu8XrovwrJbvVYsd1q4lfWpel20=' https://static.cloudflareinsights.com; style-src 'self' 'sha256-ClCP2fKpHOv04PMc3ZZybOztQ336+105tMm/m0YaHRc='; img-src 'self'; connect-src 'self' https://cloudflareinsights.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests; trusted-types kzp; require-trusted-types-for 'script'">
 <meta name="referrer" content="no-referrer">
 <title>Zwrot prowizji za wcześniejszą spłatę kredytu – kalkulator</title>
 <meta name="description" content="Policz co do dnia, ile bank musi oddać prowizji po wcześniejszej spłacie lub konsolidacji kredytu (art. 49, TSUE Lexitor). Odsetki i gotowa reklamacja PDF.">
@@ -2100,7 +2100,18 @@
 
     renderPreview();
     renderAll();
+    window.addEventListener('hashchange', openFromHash);
+    openFromHash();
     handlePaymentReturn().catch(function (e) { console.error(e); });
+  }
+
+  // Linki w stopce (#regulamin, #prywatnosc) mają otwierać zwinięte sekcje, a nie tylko przewijać do tytułu.
+  function openFromHash() {
+    var id = location.hash.slice(1);
+    var el = id ? document.getElementById(id) : null;
+    if (!el) return;
+    var d = el.tagName === 'DETAILS' ? el : el.closest('details');
+    if (d) { d.open = true; d.scrollIntoView(); }
   }
 
   try { init(); } catch (e) {
