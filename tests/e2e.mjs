@@ -209,6 +209,27 @@ try {
   }
   await fp.close();
 
+  step = 'link z gotowymi wartościami (podstrony -> kalkulator) i bezpieczeństwo parametrów';
+  const pp = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  pp.on('pageerror', (e) => problems.push('preset pageerror: ' + e.message));
+  await pp.goto(base + '?typ=konsumencki&start=2022-03-15&koniec=2027-03-15&splata=2024-09-30&prowizja=3450&inne=600#kredyt');
+  await pp.waitForFunction(() => /1\s987,29/.test(document.getElementById('loan-preview').textContent));
+  assert.equal(await pp.inputValue('#l-commission'), '3450');
+  await pp.goto(base + '?start=<img src=x onerror=alert(1)>&prowizja=abc&typ=zly');
+  assert.equal(await pp.inputValue('#l-start'), '', 'niepoprawna data z adresu jest ignorowana');
+  assert.equal(await pp.inputValue('#l-commission'), '', 'niepoprawna kwota z adresu jest ignorowana');
+  await pp.goto(base + '?typ=hipoteczny&start=2020-02-01&koniec=2045-02-01&splata=2026-02-01&prowizja=8000#kredyt');
+  await pp.waitForFunction(() => /6\s079,72/.test(document.getElementById('loan-preview').textContent));
+  assert.equal(await pp.inputValue('#l-type'), 'hipoteczny');
+  await pp.close();
+
+  step = 'strona główna czytelna bez JavaScript (W skrócie, przedawnienie, FAQ, regulamin w HTML)';
+  const nj = await browser.newContext({ javaScriptEnabled: false });
+  const njp = await nj.newPage(); await njp.goto(base);
+  const njText = (await njp.locator('body').textContent()).replace(/\s+/g, ' ');
+  for (const k of ['W skrócie', 'Pilne: przedawnienie roszczenia', '31.12.2026', 'Czy bank musi oddać prowizję', 'Regulamin serwisu', 'Mohammad Parsa Rezaei', 'Stan prawny na: 21.12.2026']) assert.ok(njText.includes(k), 'bez JS brak: ' + k);
+  await nj.close();
+
   step = 'widok mobilny';
   const mob = await browser.newPage({ viewport: { width: 375, height: 800 } });
   mob.on('pageerror', (e) => problems.push('mobile pageerror: ' + e.message));

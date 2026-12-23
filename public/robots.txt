@@ -1,29 +1,55 @@
-# zwrotprowizjikredytu.pl – wszystkie strony są publiczne; nie blokujemy wyszukiwarek ani asystentów AI.
+# zwrotprowizjikredytu.pl – publiczny serwis; wyszukiwarki i asystenci AI mogą czytać wszystkie strony.
+# /api/ to endpoint techniczny weryfikacji płatności (bez treści do indeksowania).
 User-agent: *
 Allow: /
+Disallow: /api/
 
 User-agent: Googlebot
 Allow: /
+Disallow: /api/
 
 User-agent: Bingbot
 Allow: /
-
-User-agent: OAI-SearchBot
-Allow: /
-
-User-agent: ChatGPT-User
-Allow: /
-
-User-agent: PerplexityBot
-Allow: /
-
-User-agent: Claude-SearchBot
-Allow: /
-
-User-agent: Claude-User
-Allow: /
+Disallow: /api/
 
 User-agent: Applebot
 Allow: /
+Disallow: /api/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /api/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /api/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /api/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /api/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /api/
+
+User-agent: Claude-User
+Allow: /
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /api/
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /api/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /api/
 
 Sitemap: https://zwrotprowizjikredytu.pl/sitemap.xml

@@ -29,7 +29,7 @@ window.KZP_CONFIG = Object.freeze({
   // Reklamodawcy kontaktują się przez /kontakt.html.
 
   // Data ostatniego sprawdzenia stóp procentowych (RRRR-MM-DD), wyświetlana na stronie.
-  ratesVerified: '2026-12-14',
+  ratesVerified: '2026-12-21',
 
   // Nowa stopa odsetek ustawowych za opóźnienie po zmianie stopy referencyjnej NBP
   // (stopa referencyjna + 5,5), np. [{ od: '2026-11-05', procent: 9.00 }].

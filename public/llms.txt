@@ -1,37 +1,34 @@
 # zwrotprowizjikredytu.pl
 
-> Kalkulator zwrotu prowizji i innych kosztów kredytu po wcześniejszej spłacie lub konsolidacji kredytu (art. 49 ustawy o kredycie konsumenckim, wyrok TSUE C-383/18 Lexitor). Liczy co do dnia metodą liniową, dolicza odsetki ustawowe za opóźnienie i przygotowuje reklamację z wezwaniem do zapłaty w PDF.
+> Kalkulator zwrotu prowizji i innych kosztów kredytu po wcześniejszej spłacie lub konsolidacji (art. 49 ustawy o kredycie konsumenckim; kredyt hipoteczny: art. 39 ustawy o kredycie hipotecznym). Liczy co do dnia, dolicza odsetki ustawowe za opóźnienie i przygotowuje reklamację do banku w PDF. Serwis po polsku; obliczenia wykonywane są w przeglądarce użytkownika.
 
-Ostatnia aktualizacja: 2026-12-14. Stan prawny na: 2026-12-14. Serwis jest po polsku. To nie jest porada prawna.
+Ostatnia aktualizacja: 2026-12-21. Stan prawny na: 2026-12-21. To nie jest porada prawna.
 
-## Najważniejsze fakty
+## Zasady (wartości sprawdzone w źródłach urzędowych 21.12.2026)
 
-- Wzór: zwrot = (prowizja + inne koszty pobrane z góry) × dni skrócone ÷ dni pierwotne, z zaokrągleniem do grosza.
-- Przykład: 4 050 zł × 896 ÷ 1826 = 1 987,29 zł (umowa 15.03.2022–15.03.2027, spłata 30.09.2024).
-- Kredyt konsumencki: umowy od 18.12.2011 r., kwota kredytu do 255 550 zł (ustawa z dnia 12 maja 2011 r. o kredycie konsumenckim, art. 3 i 49).
-- Bank ma 14 dni na rozliczenie po spłacie całości (art. 52); potem odsetki ustawowe za opóźnienie (art. 481 Kodeksu cywilnego) – 9,25% rocznie od 5.03.2026 r. (stopa referencyjna NBP 3,75% + 5,5 p.p., bez zmian do grudnia 2026 r.).
-- Odpowiedź na reklamację: 30 dni, w szczególnie skomplikowanych sprawach do 60 dni; po terminie reklamację uważa się za rozpatrzoną zgodnie z wolą klienta (art. 6–8 ustawy z dnia 5 sierpnia 2015 r. o rozpatrywaniu reklamacji przez podmioty rynku finansowego, o Rzeczniku Finansowym i o Funduszu Edukacji Finansowej).
-- Wyrok TSUE z 19.11.2026 r. (C-239/25 i C-355/25): ograniczenie zwrotu do kosztów zależnych od czasu umowy jest możliwe tylko na podstawie prawa krajowego; według Rzecznika Finansowego nie zmienia to zasad w Polsce.
-- Kredyt hipoteczny (umowy od 22.07.2017 r.): art. 39 ustawy o kredycie hipotecznym; uchwała SN z 31.05.2023 r., III CZP 144/22; wyroki TSUE C-555/21 (9.02.2023 r.) i C-76/22 (17.10.2024 r.).
-- Kalkulator i wyliczenia są bezpłatne; gotowe pismo PDF kosztuje 9,99 zł jednorazowo. Dane wpisane do kalkulatora nie są wysyłane na serwer.
+- Zwrot = (prowizja + inne koszty pobrane z góry) × dni skrócone ÷ dni pierwotne. Art. 49 ust. 1 ustawy o kredycie konsumenckim: przy spłacie całości kredytu przed terminem całkowity koszt kredytu obniża się o koszty dotyczące okresu, o który skrócono umowę, chociażby konsument poniósł je przed spłatą. [Ustawa, tekst jednolity Dz.U. 2025 poz. 1362](https://eli.gov.pl/api/acts/DU/2025/1362/text/T/D20251362L.pdf)
+- Kredyt konsumencki to co do zasady kredyt do 255 550 zł (art. 3 ust. 1); wyjątek: kredyt niezabezpieczony hipoteką na remont domu lub lokalu (art. 3 ust. 1a). Ta sama ustawa.
+- Rozliczenie przez kredytodawcę: 14 dni od spłaty całości (art. 52). Ta sama ustawa.
+- Kredyt hipoteczny: art. 39 ust. 1 i 2 ustawy o kredycie hipotecznym. [Ustawa, tekst jednolity Dz.U. 2025 poz. 720](https://eli.gov.pl/api/acts/DU/2025/720/text/T/D20250720L.pdf)
+- Odsetki ustawowe za opóźnienie: stopa referencyjna NBP + 5,5 p.p. (art. 481 § 2 Kodeksu cywilnego); od 5.03.2026 r. 9,25% rocznie. [ZUS – wysokość odsetek](https://www.zus.pl/baza-wiedzy/skladki-wskazniki-odsetki/odsetki/wysokosc-odsetek-ustawowych)
+- Odpowiedź na reklamację: 30 dni, w szczególnie skomplikowanych przypadkach do 60 dni; po niedotrzymaniu terminu reklamację uważa się za rozpatrzoną zgodnie z wolą klienta (art. 6–8). Wniosek do Rzecznika Finansowego: opłata 50 zł (art. 38). [Ustawa, tekst jednolity Dz.U. 2026 poz. 823](https://eli.gov.pl/api/acts/DU/2026/823/text/T/D20260823L.pdf)
+- Przedawnienie: 6 lat, koniec terminu na ostatni dzień roku kalendarzowego (art. 118 Kodeksu cywilnego), od wymagalności roszczenia (art. 120 § 1). Zwykle: spłata w 2020 r. – koniec 31.12.2026; spłata w 2021 r. – 31.12.2027. [Kodeks cywilny, Dz.U. 2025 poz. 1071](https://eli.gov.pl/api/acts/DU/2025/1071/text/T/D20251071L.pdf)
+- Opłata sądowa od pozwu do 20 000 zł: 30–1 000 zł (art. 13 ust. 1); konsument, roszczenie z czynności bankowych ponad 20 000 zł: 1 000 zł (art. 13a). [Ustawa o kosztach sądowych, Dz.U. 2025 poz. 1228](https://eli.gov.pl/api/acts/DU/2025/1228/text/T/D20251228L.pdf)
+- Cena pisma PDF z reklamacją: 9,99 zł jednorazowo; kalkulator i wyliczenia są bezpłatne.
 
 ## Strony
 
-- [Kalkulator](https://zwrotprowizjikredytu.pl/): kalkulator co do dnia, przykłady wyliczeń, stan prawny, źródła i najczęstsze pytania
+- [Kalkulator](https://zwrotprowizjikredytu.pl/): kalkulator, zasady w skrócie, przedawnienie, przykłady, FAQ, regulamin i polityka prywatności
+- [Przedawnienie zwrotu prowizji](https://zwrotprowizjikredytu.pl/przedawnienie-zwrotu-prowizji): tabela terminów według roku spłaty
+- [Zwrot prowizji przy konsolidacji](https://zwrotprowizjikredytu.pl/zwrot-prowizji-przy-konsolidacji): zasady i przykład z dwoma kredytami
+- [Zwrot prowizji – kredyt hipoteczny](https://zwrotprowizjikredytu.pl/zwrot-prowizji-kredyt-hipoteczny): art. 39, przykład wyliczenia
+- [Wzór reklamacji do banku](https://zwrotprowizjikredytu.pl/wzor-reklamacji-zwrot-prowizji): elementy pisma, wzór, wysyłka
+- [Kto może odzyskać prowizję](https://zwrotprowizjikredytu.pl/poradnik/kto-moze-odzyskac-prowizje): warunki zwrotu
+- [Bank odmówił zwrotu](https://zwrotprowizjikredytu.pl/poradnik/bank-odmowil-zwrotu-prowizji): Rzecznik Finansowy, sąd, opłaty
 - [Poradnik](https://zwrotprowizjikredytu.pl/poradnik/): lista poradników
-- [Kto może odzyskać prowizję](https://zwrotprowizjikredytu.pl/poradnik/kto-moze-odzyskac-prowizje): warunki zwrotu, konsolidacja, przedawnienie
-- [Wzór reklamacji do banku](https://zwrotprowizjikredytu.pl/poradnik/wzor-reklamacji-zwrot-prowizji): co musi zawierać pismo, wzór treści, terminy
-- [Bank odmówił zwrotu](https://zwrotprowizjikredytu.pl/poradnik/bank-odmowil-zwrotu-prowizji): Rzecznik Finansowy, rzecznik konsumentów, sąd
-- [Kredyt hipoteczny](https://zwrotprowizjikredytu.pl/poradnik/zwrot-prowizji-kredyt-hipoteczny): art. 39, orzecznictwo SN i TSUE
-- [O serwisie i kontakt](https://zwrotprowizjikredytu.pl/kontakt): kto prowadzi serwis, kontakt, zastrzeżenia
+- [O serwisie i kontakt](https://zwrotprowizjikredytu.pl/kontakt): kto prowadzi serwis, kontakt
 
-## Źródła
+## Zastrzeżenia
 
-- [Ustawa z dnia 12 maja 2011 r. o kredycie konsumenckim](https://eli.gov.pl/eli/DU/2011/715/ogl)
-- [Ustawa z dnia 23 marca 2017 r. o kredycie hipotecznym oraz o nadzorze nad pośrednikami kredytu hipotecznego i agentami](https://eli.gov.pl/eli/DU/2017/819/ogl)
-- [Ustawa z dnia 5 sierpnia 2015 r. o rozpatrywaniu reklamacji przez podmioty rynku finansowego, o Rzeczniku Finansowym i o Funduszu Edukacji Finansowej](https://eli.gov.pl/eli/DU/2015/1348/ogl)
-- [Kodeks cywilny](https://eli.gov.pl/eli/DU/1964/93/ogl)
-- [Wyrok TSUE C-383/18 (Lexitor)](https://curia.europa.eu/juris/liste.jsf?num=C-383/18)
-- [Wyrok TSUE C-239/25 i C-355/25](https://curia.europa.eu/juris/liste.jsf?num=C-239/25)
-- [Rzecznik Finansowy o wyroku TSUE C-239/25](https://rf.gov.pl/wczesniejsza-splata-kredytu-konsumenckiego-wyrok-tsue-nie-zmienia-zasad-w-polsce/)
-- [NBP – komunikat RPP z 3–4 marca 2026 r.](https://nbp.pl/rpp-04-03-2026/)
+- Serwis nie jest powiązany z żadnym bankiem i nie publikuje ofert kredytów ani linków afiliacyjnych.
+- Stawka odsetek zmienia się ze zmianą stopy referencyjnej NBP; wartości historyczne sprzed 18.03.2020 r. nie były weryfikowane.

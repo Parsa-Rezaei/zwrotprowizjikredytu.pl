@@ -4,7 +4,7 @@
 # connect-src 'self' – jedyne połączenie to /api/verify (weryfikacja płatności na tej samej domenie).
 # Przejście do płatności Stripe to zwykła nawigacja (nie wymaga zmian w CSP).
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-jmgVSKg6329y6NBzbu8XrovwrJbvVYsd1q4lfWpel20=' https://static.cloudflareinsights.com; style-src 'self' 'sha256-ClCP2fKpHOv04PMc3ZZybOztQ336+105tMm/m0YaHRc='; img-src 'self'; connect-src 'self' https://cloudflareinsights.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests; trusted-types kzp; require-trusted-types-for 'script'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-hPkf0P7QdI9Lvm2QPeqi/6bCzUeD7ojuKC6A67vErXM=' https://static.cloudflareinsights.com; style-src 'self' 'sha256-SMM9EN/NrJx7+dxmTI1LQkaUkm7UVTIqpeIQ7FSLywA='; img-src 'self'; connect-src 'self' https://cloudflareinsights.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests; trusted-types kzp; require-trusted-types-for 'script'; frame-ancestors 'none'
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
@@ -12,6 +12,10 @@
   Permissions-Policy: accelerometer=(), autoplay=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), publickey-credentials-get=(), usb=(), browsing-topics=()
   Cross-Origin-Opener-Policy: same-origin
   X-Permitted-Cross-Domain-Policies: none
+
+# llms.txt czytają asystenci AI; sama strona .txt nie ma trafiać do wyników wyszukiwania.
+/llms.txt
+  X-Robots-Tag: noindex
 
 /vendor/*
   Cache-Control: public, max-age=31536000, immutable

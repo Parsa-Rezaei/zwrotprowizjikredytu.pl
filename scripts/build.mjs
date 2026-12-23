@@ -1,11 +1,11 @@
 // Buduje CSS (Tailwind) i aktualizuje sumy kontrolne w public/index.html oraz CSP w public/_headers.
 // Użycie: npm install && npm run build
 // Uruchamiaj po każdej zmianie kodu JavaScript, klas CSS lub plików w public/vendor.
-import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { ROOT, INDEX, HEADERS, STYLE_RE, CSP_RE, HEADER_CSP_RE, VENDOR_RE, inlineHashes, buildCsp, headerCsp, vendorSri } from './lib.mjs';
-import { buildPages, sitemapFor, ratesRowsFor, RATES_BODY_RE } from './site.mjs';
+import { buildPages, sitemapFor, ratesRowsFor, RATES_BODY_RE, applyHome } from './site.mjs';
 
 let html = readFileSync(INDEX, 'utf8');
 
@@ -16,6 +16,13 @@ for (const p of generated) {
   mkdirSync(path.dirname(out), { recursive: true });
   writeFileSync(out, p.html);
 }
+// Usuń nieaktualne podstrony (np. po przeniesieniu adresu) – tylko wygenerowane z src/pages mają zostać w public/.
+{
+  const keep = new Set(['index.html', ...generated.map((p) => p.rel)]);
+  const walk = (dir, rel = '') => { for (const e of readdirSync(dir, { withFileTypes: true })) { const r = rel ? rel + '/' + e.name : e.name; if (e.isDirectory()) { if (!['vendor', 'assets', '.well-known'].includes(e.name)) walk(path.join(dir, e.name), r); } else if (e.name.endsWith('.html') && !keep.has(r)) rmSync(path.join(dir, e.name)); } };
+  walk(path.join(ROOT, 'public'));
+}
+html = applyHome(html);
 html = html.replace(RATES_BODY_RE, (_, a, _b, c) => a + ratesRowsFor(html) + c);
 writeFileSync(path.join(ROOT, 'public', 'sitemap.xml'), sitemapFor(html));
 

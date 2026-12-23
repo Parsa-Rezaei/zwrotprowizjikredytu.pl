@@ -1,0 +1,56 @@
+{
+ "title": "Kalkulator zwrotu prowizji kredytu 2026/2027, reklamacja PDF",
+ "description": "Zwrot prowizji po wcześniejszej spłacie kredytu co do dnia, z odsetkami. Reklamacja do banku w PDF. Sprawdź termin przedawnienia.",
+ "dateModified": "2026-12-21",
+ "lawAsOf": "2026-12-21",
+ "faq": [
+  [
+   "Czy bank musi oddać prowizję po wcześniejszej spłacie kredytu?",
+   "Tak – przy kredycie konsumenckim spłaconym w całości przed terminem. Art. 49 ust. 1 ustawy o kredycie konsumenckim stanowi, że całkowity koszt kredytu ulega obniżeniu o te koszty, które dotyczą okresu, o który skrócono umowę, chociażby konsument poniósł je przed spłatą. Tę wykładnię przyjęto po wyroku TSUE C-383/18 (Lexitor)."
+  ],
+  [
+   "Jak obliczyć zwrot prowizji za wcześniejszą spłatę kredytu?",
+   "Zwrot = (prowizja + inne koszty pobrane z góry) × dni skrócone ÷ dni pierwotne. Dni pierwotne to okres od zawarcia (wypłaty) kredytu do terminu spłaty z umowy, a dni skrócone – od dnia spłaty całości do tego terminu. Przykład: 4 050 zł × 896 ÷ 1826 = 1 987,29 zł."
+  ],
+  [
+   "Czy przy konsolidacji kredytu należy się zwrot prowizji?",
+   "Tak, jeśli stary kredyt został spłacony w całości przed terminem – także środkami z nowego kredytu konsolidacyjnego. Do spłaty całości przed terminem stosuje się art. 49 ust. 1. Każdy skonsolidowany kredyt rozlicza się osobno, często w różnych bankach."
+  ],
+  [
+   "Ile bank ma czasu na zwrot prowizji?",
+   "14 dni od dnia spłaty całości kredytu (art. 52 ustawy o kredycie konsumenckim). Po tym terminie możesz żądać odsetek ustawowych za opóźnienie (art. 481 Kodeksu cywilnego): od 5 marca 2026 r. wynoszą 9,25% rocznie, czyli stopa referencyjna NBP plus 5,5 punktu procentowego."
+  ],
+  [
+   "Ile bank ma czasu na odpowiedź na reklamację?",
+   "30 dni od otrzymania reklamacji, a w szczególnie skomplikowanych przypadkach – po poinformowaniu klienta o przyczynach – nie więcej niż 60 dni (art. 6 i 7 ustawy o rozpatrywaniu reklamacji przez podmioty rynku finansowego, o Rzeczniku Finansowym i o Funduszu Edukacji Finansowej). Jeśli bank nie dotrzyma terminu, reklamację uważa się za rozpatrzoną zgodnie z wolą klienta (art. 8)."
+  ],
+  [
+   "Do kiedy mogę żądać zwrotu prowizji?",
+   "Zgodnie z art. 118 Kodeksu cywilnego termin przedawnienia wynosi co do zasady 6 lat, a jego koniec przypada na ostatni dzień roku kalendarzowego. Bieg terminu rozpoczyna się od wymagalności roszczenia (art. 120 § 1). Zwykle: spłata w 2020 r. – koniec terminu 31.12.2026, spłata w 2021 r. – 31.12.2027. Sprawdź swój przypadek."
+  ],
+  [
+   "Czy kredyt powyżej 255 550 zł też jest objęty?",
+   "Ustawa o kredycie konsumenckim dotyczy co do zasady kredytów w wysokości nie większej niż 255 550 zł (art. 3 ust. 1). Wyjątek: kredyt niezabezpieczony hipoteką, przeznaczony na remont domu lub lokalu mieszkalnego, może być wyższy (art. 3 ust. 1a). Kredyty hipoteczne reguluje osobna ustawa."
+  ],
+  [
+   "Czy zwrot prowizji dotyczy kredytu hipotecznego?",
+   "Przy spłacie całości kredytu hipotecznego przed terminem art. 39 ust. 1 ustawy o kredycie hipotecznym obniża całkowity koszt kredytu o odsetki i inne koszty przypadające za skrócony okres. Ustawa nie podaje 14-dniowego terminu rozliczenia, a czy dana prowizja podlega obniżeniu, zależy od umowy – w razie wątpliwości skonsultuj się z prawnikiem."
+  ],
+  [
+   "Czy zwrot obejmuje ubezpieczenie kredytu?",
+   "Art. 49 mówi o kosztach dotyczących skróconego okresu. Składkę zapłaconą jednorazowo z góry wpisz w kalkulatorze jako „inne koszty”, ale tylko w części, której nie zwrócił jeszcze ubezpieczyciel lub bank."
+  ],
+  [
+   "Co zrobić, jeśli bank odrzuci reklamację?",
+   "Możesz złożyć wniosek do Rzecznika Finansowego (opłata 50 zł, w szczególnie uzasadnionych przypadkach Rzecznik może od niej zwolnić – art. 38 ustawy o rozpatrywaniu reklamacji), poprosić o pomoc miejskiego lub powiatowego rzecznika konsumentów albo pozwać bank. Opłata sądowa przy wartości sporu do 20 000 zł wynosi od 30 do 1 000 zł (art. 13 ust. 1 ustawy o kosztach sądowych w sprawach cywilnych)."
+  ],
+  [
+   "Czy moje dane są bezpieczne?",
+   "Tak. Obliczenia i PDF powstają w Twojej przeglądarce – wpisanych danych nie wysyłamy na serwer i nie używamy plików cookies. Anonimowe statystyki odwiedzin zbiera Cloudflare Web Analytics, które nie używa cookies. Dane możesz opcjonalnie zapamiętać w przeglądarce i w każdej chwili je usunąć."
+  ],
+  [
+   "Ile kosztuje kalkulator i pismo do banku?",
+   "Kalkulator, wyliczenia co do dnia i portfel kredytów są bezpłatne. Gotowa reklamacja z wezwaniem do zapłaty w PDF kosztuje 9,99 zł jednorazowo (BLIK) – za pisma do wszystkich banków z Twojego portfela."
+  ]
+ ]
+}

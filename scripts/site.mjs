@@ -8,6 +8,7 @@ import { ROOT, loadCalc } from './lib.mjs';
 
 export const SITE = {
   name: 'zwrotprowizjikredytu.pl',
+  email: 'parsa.rezaei.2014@gmail.com',
   origin: 'https://zwrotprowizjikredytu.pl',
   sister: { url: 'https://ewidencjasprzedazy.pl/', label: 'ewidencjasprzedazy.pl – ewidencja sprzedaży' }
 };
@@ -61,6 +62,7 @@ export function footerHtml() {
     <nav aria-label="Stopka" class="-ml-1 flex flex-wrap gap-x-5 text-sm">
       <a href="/#kredyt" class="flink">Kalkulator</a>
       <a href="/poradnik/" class="flink">Poradnik</a>
+      <a href="/przedawnienie-zwrotu-prowizji" class="flink">Przedawnienie</a>
       <a href="/#faq" class="flink">Pytania</a>
       <a href="/kontakt" class="flink">O serwisie i kontakt</a>
       <a href="/#regulamin" class="flink">Regulamin</a>
@@ -72,24 +74,35 @@ export function footerHtml() {
 </footer>`;
 }
 
+export const APP_PRICE = '9.99'; // musi równać się price w public/assets/config.js (sprawdza check.mjs)
+
+// Wspólny graf JSON-LD (Organization, WebSite, WebPage, BreadcrumbList, WebApplication, Article, FAQPage) – tylko dane opublikowane na stronie.
+export function graphFor(m) {
+  const O = SITE.origin, url = O + m.url;
+  const org = { '@id': O + '/#organization' };
+  const nodes = [
+    { '@type': 'Organization', '@id': O + '/#organization', name: SITE.name, url: O + '/', logo: { '@type': 'ImageObject', url: O + '/icon-512.png' }, email: SITE.email, contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: SITE.email, url: O + '/kontakt', availableLanguage: 'pl' } },
+    { '@type': 'WebSite', '@id': O + '/#website', url: O + '/', name: SITE.name, inLanguage: 'pl-PL', publisher: org },
+    { '@type': 'WebApplication', '@id': O + '/#app', name: 'Kalkulator zwrotu prowizji za wcześniejszą spłatę kredytu', url: O + '/', applicationCategory: 'FinanceApplication', operatingSystem: 'Przeglądarka internetowa', browserRequirements: 'Wymaga obsługi JavaScript', inLanguage: 'pl-PL', isAccessibleForFree: true,
+      description: 'Kalkulator proporcjonalnego zwrotu prowizji i kosztów pozaodsetkowych po wcześniejszej spłacie lub konsolidacji kredytu, liczony co do dnia, z odsetkami ustawowymi za opóźnienie i reklamacją PDF do banku. Obliczenia wykonywane są w przeglądarce.',
+      offers: [{ '@type': 'Offer', name: 'Kalkulator zwrotu prowizji', price: '0', priceCurrency: 'PLN' }, { '@type': 'Offer', name: 'Reklamacja z wezwaniem do zapłaty (PDF)', price: APP_PRICE, priceCurrency: 'PLN' }], publisher: org },
+    { '@type': m.type === 'contact' ? 'ContactPage' : m.type === 'collection' ? 'CollectionPage' : 'WebPage', '@id': url + '#webpage', url, name: m.title, description: m.description, inLanguage: 'pl-PL', dateModified: m.dateModified, isPartOf: { '@id': O + '/#website' }, about: { '@id': O + '/#app' }, breadcrumb: { '@id': url + '#breadcrumb' } },
+    { '@type': 'BreadcrumbList', '@id': url + '#breadcrumb', itemListElement: m.breadcrumbs.map((b, k) => ({ '@type': 'ListItem', position: k + 1, name: b[0], item: O + b[1] })) }
+  ];
+  if (m.type === 'article') nodes.push({ '@type': 'Article', '@id': url + '#article', headline: m.h1, description: m.description, inLanguage: 'pl-PL', mainEntityOfPage: { '@id': url + '#webpage' }, datePublished: m.datePublished || m.dateModified, dateModified: m.dateModified, author: org, publisher: org, image: O + '/og-image.png' });
+  if (m.faq && m.faq.length) nodes.push(faqNode(m.faq, url));
+  return { '@context': 'https://schema.org', '@graph': nodes };
+}
+export function faqNode(faq, url) {
+  return { '@type': 'FAQPage', '@id': url + '#faq', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
+}
+export function faqHtml(faq) {
+  return faq.map(([q, a]) => `<details class="faq-item"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n      ');
+}
+
 function head(m) {
   const url = SITE.origin + m.url;
-  const ld = m.noindex ? [] : [
-    {
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: m.breadcrumbs.map((b, i) => ({ '@type': 'ListItem', position: i + 1, name: b[0], item: SITE.origin + b[1] }))
-    },
-    m.type === 'article'
-      ? {
-          '@context': 'https://schema.org', '@type': 'Article', headline: m.h1, description: m.description, inLanguage: 'pl-PL',
-          url, mainEntityOfPage: url, datePublished: m.datePublished || m.dateModified, dateModified: m.dateModified,
-          author: { '@type': 'Organization', name: SITE.name, url: SITE.origin + '/' },
-          publisher: { '@type': 'Organization', name: SITE.name, url: SITE.origin + '/', logo: { '@type': 'ImageObject', url: SITE.origin + '/icon-512.png' } },
-          image: SITE.origin + '/og-image.png'
-        }
-      : { '@context': 'https://schema.org', '@type': m.type === 'contact' ? 'ContactPage' : 'CollectionPage', name: m.h1, description: m.description, inLanguage: 'pl-PL', url, dateModified: m.dateModified, isPartOf: { '@type': 'WebSite', name: SITE.name, url: SITE.origin + '/' } }
-  ];
+  const ld = m.noindex ? [] : [graphFor(m)];
   return `<!doctype html>
 <html lang="pl">
 <head>
@@ -128,7 +141,7 @@ function shell(m, body) {
   const crumbs = m.noindex ? '' : `<nav aria-label="Okruszki" class="text-sm text-slate-500"><ol class="flex flex-wrap items-center gap-x-2">${m.breadcrumbs.map((b, i) => i === m.breadcrumbs.length - 1
     ? `<li aria-current="page" class="text-slate-700">${esc(b[0])}</li>`
     : `<li><a href="${b[1]}" class="inline-flex min-h-[44px] items-center underline-offset-4 hover:text-slate-900 hover:underline">${esc(b[0])}</a></li><li aria-hidden="true">/</li>`).join('')}</ol></nav>`;
-  const dates = m.noindex ? '' : `<p class="mt-4 text-sm text-slate-500">Ostatnia aktualizacja: <time datetime="${m.dateModified}">${datePL(m.dateModified)}</time>${m.lawAsOf ? ` · Stan prawny na: <time datetime="${m.lawAsOf}">${datePL(m.lawAsOf)}</time>` : ''}</p>`;
+  const dates = m.noindex ? '' : `<p class="mt-4 text-sm text-slate-500">${m.type === 'article' ? 'Redakcja ' + SITE.name + ' · <a href="/kontakt" class="underline underline-offset-2">O serwisie</a> · ' : ''}Ostatnia aktualizacja: <time datetime="${m.dateModified}">${datePL(m.dateModified)}</time>${m.lawAsOf ? ` · Stan prawny na: <time datetime="${m.lawAsOf}">${datePL(m.lawAsOf)}</time>` : ''}</p>`;
   return `${head(m)}
 <body class="flex min-h-screen flex-col">
 <a href="#tresc" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:text-emerald-900 focus:shadow">Przejdź do treści</a>
@@ -151,6 +164,9 @@ function shell(m, body) {
     <h1 class="${m.eyebrow ? 'mt-2' : 'mt-6'} text-3xl font-semibold leading-tight tracking-tight text-slate-900 sm:text-4xl">${esc(m.h1)}</h1>
     ${dates}
 ${body.trim()}
+${m.faq && m.faq.length ? `    <section class="mt-12" aria-labelledby="h-faq"><h2 id="h-faq" class="h2 mb-4">Najczęstsze pytania</h2><div class="border-t border-slate-200">
+      ${faqHtml(m.faq)}
+    </div></section>` : ''}
   </article>
 </main>
 ${footerHtml()}
@@ -184,16 +200,12 @@ export function sitemapXml(entries) {
     '</urlset>\n';
 }
 
-// dateModified strony głównej – z JSON-LD w public/index.html (węzeł WebPage).
-export function indexDateModified(html) {
-  const m = /"@type": "WebPage",[\s\S]*?"dateModified": "(\d{4}-\d{2}-\d{2})"/.exec(html);
-  if (!m) throw new Error('Brak dateModified (WebPage) w index.html');
-  return m[1];
-}
+// dateModified strony głównej – z src/home.json (ta sama wartość trafia do JSON-LD i widocznej daty).
+export function indexDateModified() { return homeData().dateModified; }
 
 export function sitemapFor(indexHtml) {
   const pages = buildPages().filter((p) => !p.meta.noindex);
-  return sitemapXml([{ url: '/', lastmod: indexDateModified(indexHtml) }, ...pages.map((p) => ({ url: p.meta.url, lastmod: p.meta.dateModified }))]);
+  return sitemapXml([{ url: '/', lastmod: indexDateModified() }, ...pages.map((p) => ({ url: p.meta.url, lastmod: p.meta.dateModified }))]);
 }
 
 // Statyczne wiersze tabeli stóp (z modułu obliczeń w index.html) – JavaScript i tak je przerysuje.
@@ -202,4 +214,29 @@ export function ratesRowsFor(indexHtml) {
   const C = loadCalc(indexHtml);
   const rates = C.buildRates([]).rates.slice().reverse();
   return rates.map((r) => `<tr class="border-b border-slate-200"><td class="py-1 pr-4">${C.formatDatePL(r.from)}</td><td class="py-1">${C.formatPercent(r.bp)}</td></tr>`).join('');
+}
+
+// ---------- Strona główna: dane z src/home.json wstrzykiwane do public/index.html ----------
+export const HOME_DATA = path.join(ROOT, 'src', 'home.json');
+export function homeData() { return JSON.parse(readFileSync(HOME_DATA, 'utf8')); }
+
+export function homeMeta(d) {
+  return { type: 'webpage', url: '/', title: d.title, description: d.description, dateModified: d.dateModified, breadcrumbs: [['Strona główna', '/']], faq: d.faq };
+}
+
+export function applyHome(html, d = homeData()) {
+  const sub = (re, fn, label) => { if (!re.test(html)) throw new Error('applyHome: brak miejsca na ' + label); html = html.replace(re, fn); };
+  sub(/<title>[\s\S]*?<\/title>/, `<title>${esc(d.title)}</title>`, 'title');
+  sub(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(d.description)}">`, 'description');
+  sub(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${esc(d.title)}">`, 'og:title');
+  sub(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${esc(d.description)}">`, 'og:description');
+  sub(/<meta name="twitter:title" content="[^"]*">/, `<meta name="twitter:title" content="${esc(d.title)}">`, 'twitter:title');
+  sub(/<meta name="twitter:description" content="[^"]*">/, `<meta name="twitter:description" content="${esc(d.description)}">`, 'twitter:description');
+  sub(/<!--ld-->[\s\S]*?<!--\/ld-->/, `<!--ld-->\n<script type="application/ld+json">\n${JSON.stringify(graphFor(homeMeta(d)), null, 2)}\n</script>\n<!--/ld-->`, 'JSON-LD');
+  sub(/<!--faq-->[\s\S]*?<!--\/faq-->/, `<!--faq-->\n      ${faqHtml(d.faq)}\n      <!--/faq-->`, 'FAQ');
+  const pl = datePL(d.dateModified), pl2 = datePL(d.lawAsOf);
+  html = html.replace(/(<time datetime=")[0-9-]+(" data-dm>)[^<]*/g, `$1${d.dateModified}$2${pl}`);
+  html = html.replace(/(<time datetime=")[0-9-]+(" data-law>)[^<]*/g, `$1${d.lawAsOf}$2${pl2}`);
+  html = html.replace(/(id="footer-verified">)[^<]*/, `$1${pl2}`).replace(/(id="rates-verified">)[^<]*/, `$1${pl2}`);
+  return html;
 }

@@ -5,7 +5,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
-import { buildPages, sitemapFor, datePL } from './site.mjs';
+import { buildPages, sitemapFor, datePL, esc, homeData } from './site.mjs';
 import { ROOT, PUBLIC, INDEX, HEADERS, CSP_RE, HEADER_CSP_RE, VENDOR_RE, inlineHashes, buildCsp, headerCsp, vendorSri, loadCalc } from './lib.mjs';
 
 const html = readFileSync(INDEX, 'utf8');
@@ -43,7 +43,7 @@ test('Brak placeholderów BUILD i niebezpiecznych konstrukcji', () => {
   assert.deepEqual(srcs, ['assets/config.js'], 'w HTML dozwolony jest tylko <script src="assets/config.js"> (biblioteki ładowane są dynamicznie z SRI)');
   const own = ORIGIN.replace(/^https:\/\//, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   // Dozwolone: własna domena, źródła prawa (ELI, CURIA, EUR-Lex, RF, NBP), serwis siostrzany, analityka Cloudflare.
-  const ok = ['schema\\.org', 'tailwindcss\\.com\\*\\/', own + '\\/', 'eli\\.gov\\.pl\\/', 'curia\\.europa\\.eu\\/', 'eur-lex\\.europa\\.eu\\/', 'rf\\.gov\\.pl\\/', 'nbp\\.pl\\/', 'ewidencjasprzedazy\\.pl\\/', 'static\\.cloudflareinsights\\.com', 'cloudflareinsights\\.com'].join('|');
+  const ok = ['schema\\.org', 'tailwindcss\\.com\\*\\/', own + '\\/', 'eli\\.gov\\.pl\\/', 'curia\\.europa\\.eu\\/', 'eur-lex\\.europa\\.eu\\/', 'rf\\.gov\\.pl\\/', 'www\\.zus\\.pl\\/', 'nbp\\.pl\\/', 'ewidencjasprzedazy\\.pl\\/', 'static\\.cloudflareinsights\\.com', 'cloudflareinsights\\.com'].join('|');
   const ext = new RegExp(`https?:\\/\\/(?!${ok})[a-z0-9.-]+`, 'i');
   assert.ok(!ext.test(html), 'nieoczekiwany zewnętrzny adres w index.html');
 });
@@ -56,15 +56,17 @@ test('Domena jest spójna: canonical, og:url, og:image, JSON-LD, robots.txt, sit
 });
 test('Bloki JSON (konfiguracja i JSON-LD) są poprawne', () => {
   const blocks = [...html.matchAll(/<script type="application\/(?:ld\+)?json"[^>]*>([\s\S]*?)<\/script>/g)];
-  assert.equal(blocks.length, 2);
+  assert.equal(blocks.length, 1, 'strona główna ma jeden blok JSON-LD (@graph)');
   for (const b of blocks) JSON.parse(b[1]);
 });
-test('FAQ w JSON-LD jest identyczne z widocznym FAQ', () => {
-  const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
-  const faq = ld.find((x) => x['@type'] === 'FAQPage');
-  assert.ok(faq);
-  for (const q of faq.mainEntity) {
-    assert.ok(html.includes(`<summary>${q.name}</summary><p>${q.acceptedAnswer.text}</p>`), `niezgodne FAQ: ${q.name}`);
+test('FAQ w JSON-LD jest identyczne z widocznym FAQ (strona główna i podstrony)', () => {
+  const faqOf = (h) => { const g = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1])).flatMap((x) => x['@graph'] || [x]); return g.find((x) => x['@type'] === 'FAQPage'); };
+  for (const [n, h] of [['index.html', html], ...buildPages().map((p) => [p.rel, p.html])]) {
+    const faq = faqOf(h);
+    const visible = [...h.matchAll(/<details class="faq-item"><summary>/g)].length;
+    if (!faq) { assert.equal(visible, 0, `${n}: widoczne FAQ bez FAQPage`); continue; }
+    assert.equal(faq.mainEntity.length, visible, `${n}: liczba pytań`);
+    for (const q of faq.mainEntity) assert.ok(h.includes(`<summary>${esc(q.name)}</summary><p>${esc(q.acceptedAnswer.text)}</p>`), `${n}: niezgodne FAQ: ${q.name}`);
   }
 });
 test('Pliki wdrożeniowe istnieją, nagłówki bezpieczeństwa są ustawione', () => {
@@ -116,7 +118,7 @@ test('Podstrony i sitemap.xml są aktualne (npm run build)', () => {
   for (const p of buildPages()) assert.equal(readFileSync(path.join(PUBLIC, p.rel), 'utf8'), p.html, `nieaktualna public/${p.rel}`);
   assert.equal(readFileSync(path.join(PUBLIC, 'sitemap.xml'), 'utf8'), sitemapFor(html), 'nieaktualny sitemap.xml');
 });
-test('SEO każdej strony: lang=pl, 1×h1, tytuł 50–60, opis 140–160, canonical https, JSON-LD, data aktualizacji', () => {
+test('SEO każdej strony: lang=pl, 1×h1, tytuł ≤60, opis 120–130 znaków, canonical https, JSON-LD @graph, data aktualizacji', () => {
   const pages = [{ rel: 'index.html', html, url: '/', noindex: false }, ...buildPages().map((p) => ({ rel: p.rel, html: p.html, url: p.meta.url, noindex: !!p.meta.noindex, dm: p.meta.dateModified }))];
   const titles = new Set();
   for (const p of pages) {
@@ -126,9 +128,11 @@ test('SEO każdej strony: lang=pl, 1×h1, tytuł 50–60, opis 140–160, canoni
     const t = /<title>([^<]*)<\/title>/.exec(h)[1], d = /<meta name="description" content="([^"]*)"/.exec(h)[1];
     assert.ok(!titles.has(t), `${n}: tytuł nieunikalny`); titles.add(t);
     const jsonld = [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+    if (!p.noindex) assert.equal(jsonld.length, 1, `${n}: dokładnie jeden blok JSON-LD z @graph`);
     if (p.noindex) { assert.ok(h.includes('noindex'), `${n}: noindex`); continue; }
-    assert.ok(t.length >= 50 && t.length <= 60, `${n}: tytuł ${t.length} znaków`);
-    assert.ok(d.length >= 140 && d.length <= 160, `${n}: opis ${d.length} znaków`);
+    assert.ok(t.length >= 30 && t.length <= 60, `${n}: tytuł ${t.length} znaków (max 60)`);
+    // 120–158 znaków wg wymagań; ≤130, bo dłuższy opis jest ucinany w wynikach (ok. 920 px).
+    assert.ok(d.length >= 120 && d.length <= 130, `${n}: opis ${d.length} znaków (120–130)`);
     assert.ok(!/noindex/.test(h), `${n}: przypadkowe noindex`);
     assert.ok(h.includes(`<link rel="canonical" href="${ORIGIN}${p.url}">`), `${n}: canonical`);
     for (const k of ['og:title', 'og:description', 'og:image', 'og:url', 'twitter:card', 'apple-touch-icon', 'site.webmanifest']) assert.ok(h.includes(k), `${n}: brak ${k}`);
@@ -136,36 +140,66 @@ test('SEO każdej strony: lang=pl, 1×h1, tytuł 50–60, opis 140–160, canoni
     assert.ok(jsonld.length > 0, `${n}: brak JSON-LD`);
     const flat = JSON.stringify(jsonld);
     assert.ok(!/aggregateRating|"Review"/.test(flat), `${n}: niedozwolone oceny/recenzje`);
-    const dm = p.dm || /"dateModified": "(\d{4}-\d{2}-\d{2})"/.exec(h)[1];
+    const dm = p.dm || homeData().dateModified;
     assert.ok(flat.includes(`"dateModified":"${dm}"`), `${n}: dateModified w JSON-LD`);
-    assert.ok(h.includes(`Ostatnia aktualizacja: <time datetime="${dm}">${datePL(dm)}</time>`), `${n}: widoczna data = dateModified`);
+    assert.ok(h.includes(`Ostatnia aktualizacja: <time datetime="${dm}"${n === 'index.html' ? ' data-dm' : ''}>${datePL(dm)}</time>`), `${n}: widoczna data = dateModified`);
     if (n !== 'index.html') assert.ok(flat.includes('"BreadcrumbList"'), `${n}: BreadcrumbList`);
-    if (n.startsWith('poradnik/') && n !== 'poradnik/index.html') assert.ok(flat.includes('"@type":"Article"'), `${n}: Article`);
+    if (/^(poradnik\/(?!index)|przedawnienie|zwrot-prowizji|wzor-)/.test(n)) assert.ok(flat.includes('"@type":"Article"'), `${n}: Article`);
+    for (const t of ['Organization', 'WebSite', 'WebApplication', 'BreadcrumbList']) assert.ok(flat.includes(`"@type":"${t}"`), `${n}: brak ${t}`);
+    assert.ok(flat.includes('"@id":"https://zwrotprowizjikredytu.pl/#organization"'), `${n}: @id organizacji`);
+    assert.ok(flat.includes('"price":"9.99"'), `${n}: cena PDF 9.99 PLN w WebApplication`);
     assert.ok((h.match(/ewidencjasprzedazy\.pl\//g) || []).length <= 1, `${n}: najwyżej 1 link do serwisu siostrzanego`);
     assert.ok(!/(pożyczk|kredyt)[^<]{0,40}<\/a>/i.test(h.replace(/<a[^>]*href="(\/|#)[^"]*"[^>]*>[^<]*<\/a>/g, '').replace(/<a[^>]*href="https:\/\/(eli|curia|eur-lex|rf\.gov|nbp)[^"]*"[^>]*>[^<]*<\/a>/g, '')), `${n}: link do oferty kredytu/pożyczki`);
   }
-  const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
-  const types = JSON.stringify(ld);
-  for (const t of ['"WebSite"', '"Organization"', '"WebApplication"', '"FAQPage"', '"WebPage"']) assert.ok(types.includes(t), `index: brak ${t}`);
-  assert.ok(/"price":"9\.99","priceCurrency":"PLN"/.test(types), 'index: oferta PDF 9.99 PLN');
-  const faq = ld.find((x) => x['@type'] === 'FAQPage').mainEntity.length;
+  const g = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)[1])['@graph'];
+  const types = g.map((x) => x['@type']);
+  for (const t of ['WebSite', 'Organization', 'WebApplication', 'FAQPage', 'WebPage', 'BreadcrumbList']) assert.ok(types.includes(t), `index: brak ${t}`);
+  assert.ok(/"price":"9\.99","priceCurrency":"PLN"/.test(JSON.stringify(g)), 'index: oferta PDF 9.99 PLN');
+  const faq = g.find((x) => x['@type'] === 'FAQPage').mainEntity.length;
   assert.ok(faq >= 8 && faq <= 12, `FAQ: ${faq} pytań`);
+  assert.ok(/<h1[^>]*>Kalkulator zwrotu prowizji za wcześniejszą spłatę kredytu<\/h1>/.test(html), 'H1 strony głównej');
+  assert.ok(/<title>Kalkulator zwrotu prowizji kredytu 2026\/2027, reklamacja PDF<\/title>/.test(html), 'title strony głównej');
 });
-test('robots.txt: wszystko dozwolone, Sitemap, boty AI i wyszukiwarek nie są blokowane', () => {
+test('robots.txt: Allow / dla wszystkich i botów AI/wyszukiwarek, Disallow tylko /api/, Sitemap', () => {
   const r = readFileSync(path.join(PUBLIC, 'robots.txt'), 'utf8');
-  assert.ok(!/Disallow:\s*\S/.test(r), 'robots.txt blokuje ścieżki');
-  for (const b of ['Googlebot', 'Bingbot', 'OAI-SearchBot', 'ChatGPT-User', 'PerplexityBot', 'Claude-SearchBot', 'Claude-User', 'Applebot']) assert.ok(new RegExp(`User-agent: ${b}\\nAllow: /`).test(r), `robots.txt: ${b}`);
+  assert.deepEqual([...new Set([...r.matchAll(/^Disallow:\s*(\S*)/gm)].map((m) => m[1]))], ['/api/'], 'jedyny Disallow to /api/');
+  for (const b of ['*', 'Googlebot', 'Bingbot', 'Applebot', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended']) assert.ok(new RegExp(`User-agent: ${b.replace('*', '\\*')}\\nAllow: /\\nDisallow: /api/\\n`).test(r), `robots.txt: ${b}`);
   assert.ok(r.includes(`Sitemap: ${ORIGIN}/sitemap.xml`));
   const llms = readFileSync(path.join(PUBLIC, 'llms.txt'), 'utf8');
-  for (const k of ['# zwrotprowizjikredytu.pl', '## Strony', '## Źródła', 'Ostatnia aktualizacja: ']) assert.ok(llms.includes(k), `llms.txt: ${k}`);
+  for (const k of ['# zwrotprowizjikredytu.pl', '## Strony', '## Zasady', 'Ostatnia aktualizacja: ']) assert.ok(llms.includes(k), `llms.txt: ${k}`);
+  assert.ok(/\/llms\.txt\n  X-Robots-Tag: noindex/.test(readFileSync(HEADERS, 'utf8')), '_headers: noindex dla /llms.txt');
+  assert.ok(readFileSync(HEADERS, 'utf8').split('\n').filter((l) => l.startsWith('  Content-Security-Policy:')).length === 1, 'CSP bez zmian (jedna linia)');
 });
-
+test('Mapa strony zawiera każdą indeksowalną stronę; brak pustych href i #; nowe adresy istnieją', () => {
+  const sm = readFileSync(path.join(PUBLIC, 'sitemap.xml'), 'utf8');
+  const locs = [...sm.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]);
+  for (const p of [{ url: '/' }, ...buildPages().filter((x) => !x.meta.noindex).map((x) => x.meta)]) assert.ok(locs.includes(ORIGIN + p.url), `sitemap: brak ${p.url}`);
+  for (const u of ['/przedawnienie-zwrotu-prowizji', '/zwrot-prowizji-kredyt-hipoteczny', '/wzor-reklamacji-zwrot-prowizji', '/zwrot-prowizji-przy-konsolidacji']) assert.ok(locs.includes(ORIGIN + u), `sitemap: brak ${u}`);
+  assert.ok(locs.every((u) => u.startsWith(ORIGIN + '/')) && !locs.some((u) => /poradnik\/(wzor-reklamacji|zwrot-prowizji-kredyt)/.test(u)), 'sitemap: tylko domena kanoniczna, bez starych adresów');
+  assert.ok(!existsSync(path.join(PUBLIC, 'poradnik', 'wzor-reklamacji-zwrot-prowizji.html')) && !existsSync(path.join(PUBLIC, 'poradnik', 'zwrot-prowizji-kredyt-hipoteczny.html')), 'stare pliki usunięte (adresy przekierowuje middleware)');
+  for (const [n, h] of [['index.html', html], ...buildPages().map((p) => [p.rel, p.html])]) {
+    const body = h.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '');
+    const hrefs = [...body.matchAll(/<a\b[^>]*\bhref="([^"]*)"/g)].map((m) => m[1]);
+    assert.ok(hrefs.every((x) => x.trim() !== '' && x !== '#'), `${n}: pusty href lub #`);
+    const ids = new Set([...body.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
+    for (const x of hrefs.filter((y) => y.startsWith('#'))) assert.ok(ids.has(x.slice(1)), `${n}: kotwica ${x} bez celu`);
+  }
+});
 // ---------- Obliczenia ----------
 const C = loadCalc(html);
 // Obiekty z kontekstu vm mają inne prototypy – porównujemy kopie.
 const plain = (x) => JSON.parse(JSON.stringify(x));
 const D = C.parseISODate;
 const RATES = C.buildRates([]).rates;
+
+test('Linki z podstron do kalkulatora mają poprawne wartości wstępne', () => {
+  for (const p of buildPages()) for (const m of p.html.matchAll(/href="\/\?([^"#]*)#kredyt"/g)) {
+    const q = new URLSearchParams(m[1].replace(/&amp;/g, '&'));
+    for (const k of ['start', 'koniec', 'splata']) assert.notEqual(C.parseISODate(q.get(k)), null, `${p.rel}: ${k}`);
+    assert.ok(['konsumencki', 'hipoteczny'].includes(q.get('typ')), `${p.rel}: typ`);
+    assert.notEqual(C.parseMoney(q.get('prowizja')), null);
+  }
+});
 
 test('parseISODate odrzuca nieistniejące daty', () => {
   assert.equal(D('2023-02-29'), null);
@@ -248,7 +282,19 @@ test('Kredyt hipoteczny: bez odsetek do daty pisma, ostrzeżenie o sporze', () =
   assert.deepEqual(plain(r.errors), []);
   assert.equal(r.interest, 0);
   assert.equal(r.interestFrom, null);
-  assert.ok(r.warnings.some((w) => w.includes('C-555/21')));
+  assert.ok(r.warnings.some((w) => w.includes('art. 39 ust. 1')));
+  assert.ok(!r.warnings.some((w) => /C-\d+\/\d+/.test(w)), 'brak niezweryfikowanych sygnatur orzeczeń w ostrzeżeniach');
+});
+test('Połowa okresu, spłata w 2020 r. (ramka przedawnienia), zerowa prowizja', () => {
+  const ctx = { docDay: D('2026-12-21'), rates: RATES };
+  const half = C.computeLoan({ type: 'konsumencki', startDay: D('2022-01-01'), plannedDay: D('2024-01-01'), actualDay: D('2023-01-01'), commission: 100000, otherFees: 0, refunded: 0, creditAmount: 0 }, ctx);
+  assert.deepEqual([half.totalDays, half.usedDays, half.shortenedDays, half.refund], [730, 365, 365, 50000], 'dokładnie połowa kosztów');
+  const y2020 = C.computeLoan({ type: 'konsumencki', startDay: D('2018-03-01'), plannedDay: D('2023-03-01'), actualDay: D('2020-12-10'), commission: 200000, otherFees: 0, refunded: 0, creditAmount: 0 }, ctx);
+  assert.ok(y2020.warnings.some((w) => w.includes('Termin przedawnienia może upłynąć 31.12.2026')), 'ostrzeżenie o przedawnieniu 31.12.2026');
+  const late = C.computeLoan({ type: 'konsumencki', startDay: D('2018-03-01'), plannedDay: D('2023-03-01'), actualDay: D('2020-12-28'), commission: 200000, otherFees: 0, refunded: 0, creditAmount: 0 }, ctx);
+  assert.ok(!late.warnings.some((w) => w.includes('31.12.2026')), 'spłata 28.12.2020 – wymagalność w 2021 r.');
+  const zeroC = C.computeLoan({ type: 'konsumencki', startDay: D('2022-01-01'), plannedDay: D('2025-01-01'), actualDay: D('2023-07-01'), commission: 0, otherFees: 75000, refunded: 0, creditAmount: 0 }, ctx);
+  assert.deepEqual(plain(zeroC.errors), []); assert.equal(zeroC.refund, 37637);
 });
 test('Ostrzeżenia: przedawnienie, limit kwoty, data umowy', () => {
   const ctx = { docDay: D('2026-10-24'), rates: RATES };
