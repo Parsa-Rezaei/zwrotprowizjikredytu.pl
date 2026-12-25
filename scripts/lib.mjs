@@ -35,10 +35,12 @@ export function buildCsp(h) {
   return [
     "default-src 'none'",
     // Cloudflare Web Analytics (wstrzykiwany przez Cloudflare, bez cookies) – jedyny skrypt spoza domeny.
-    `script-src 'self' ${h.script} https://static.cloudflareinsights.com`,
+    `script-src 'self' ${h.script} https://static.cloudflareinsights.com https://aiweblifting.com`,
     `style-src 'self' ${h.style}`,
-    "img-src 'self'",
-    "connect-src 'self' https://cloudflareinsights.com",
+    "img-src 'self' https://aiweblifting.com",
+    "frame-src https://aiweblifting.com",
+    "media-src https://aiweblifting.com https://storage.googleapis.com",
+    "connect-src 'self' https://cloudflareinsights.com https://aiweblifting.com wss://aiweblifting.com",
     "manifest-src 'self'",
     "base-uri 'none'",
     "form-action 'none'",

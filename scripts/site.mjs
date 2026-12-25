@@ -16,10 +16,12 @@ export const SITE = {
 // Ta sama polityka dla wszystkich podstron (bez skryptów własnych; dopuszczona analityka Cloudflare bez cookies).
 export const SUBPAGE_CSP = [
   "default-src 'none'",
-  "script-src https://static.cloudflareinsights.com",
+  "script-src https://static.cloudflareinsights.com https://aiweblifting.com",
   "style-src 'self'",
-  "img-src 'self'",
-  "connect-src 'self' https://cloudflareinsights.com",
+  "img-src 'self' https://aiweblifting.com",
+    "frame-src https://aiweblifting.com",
+    "media-src https://aiweblifting.com https://storage.googleapis.com",
+  "connect-src 'self' https://cloudflareinsights.com https://aiweblifting.com wss://aiweblifting.com",
   "manifest-src 'self'",
   "base-uri 'none'",
   "form-action 'none'",
@@ -170,6 +172,7 @@ ${m.faq && m.faq.length ? `    <section class="mt-12" aria-labelledby="h-faq"><h
   </article>
 </main>
 ${footerHtml()}
+<script src="https://aiweblifting.com/widget.js" data-client="zwrotprowizjikredytu-pl" data-token="6b9b8574-8913-4fda-9db2-7bcfa0aadfa0" async></script>
 </body>
 </html>
 `;

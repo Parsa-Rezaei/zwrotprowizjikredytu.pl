@@ -4,12 +4,12 @@
 # connect-src 'self' – jedyne połączenie to /api/verify (weryfikacja płatności na tej samej domenie).
 # Przejście do płatności Stripe to zwykła nawigacja (nie wymaga zmian w CSP).
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-vty3fZH0n34DYWfAFBzxnI95y9XRqMsvA+Z8OVzkpVE=' https://static.cloudflareinsights.com; style-src 'self' 'sha256-SMM9EN/NrJx7+dxmTI1LQkaUkm7UVTIqpeIQ7FSLywA='; img-src 'self'; connect-src 'self' https://cloudflareinsights.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests; trusted-types kzp; require-trusted-types-for 'script'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'sha256-vty3fZH0n34DYWfAFBzxnI95y9XRqMsvA+Z8OVzkpVE=' https://static.cloudflareinsights.com https://aiweblifting.com; style-src 'self' 'sha256-SMM9EN/NrJx7+dxmTI1LQkaUkm7UVTIqpeIQ7FSLywA='; img-src 'self' https://aiweblifting.com; frame-src https://aiweblifting.com; media-src https://aiweblifting.com https://storage.googleapis.com; connect-src 'self' https://cloudflareinsights.com https://aiweblifting.com wss://aiweblifting.com; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests; trusted-types kzp; require-trusted-types-for 'script'; frame-ancestors 'none'
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Strict-Transport-Security: max-age=31536000; includeSubDomains
-  Permissions-Policy: accelerometer=(), autoplay=(), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), publickey-credentials-get=(), usb=(), browsing-topics=()
+  Permissions-Policy: accelerometer=(), autoplay=(self "https://aiweblifting.com"), camera=(), display-capture=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(self "https://aiweblifting.com"), midi=(), payment=(), publickey-credentials-get=(), usb=(), browsing-topics=()
   Cross-Origin-Opener-Policy: same-origin
   X-Permitted-Cross-Domain-Policies: none
 

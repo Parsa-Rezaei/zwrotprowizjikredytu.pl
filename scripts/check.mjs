@@ -40,10 +40,10 @@ test('Brak placeholderów BUILD i niebezpiecznych konstrukcji', () => {
   }
   assert.ok(!/\son[a-z]+="/i.test(html.replace(/<script[\s\S]*?<\/script>/g, '')), 'inline event handler w HTML');
   const srcs = [...html.matchAll(/<script[^>]+src="([^"]*)"/g)].map((x) => x[1]);
-  assert.deepEqual(srcs, ['assets/config.js'], 'w HTML dozwolony jest tylko <script src="assets/config.js"> (biblioteki ładowane są dynamicznie z SRI)');
+  assert.deepEqual(srcs, ['assets/config.js', 'https://aiweblifting.com/widget.js'], 'w HTML dozwolony jest tylko <script src="assets/config.js"> (biblioteki ładowane są dynamicznie z SRI)');
   const own = ORIGIN.replace(/^https:\/\//, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   // Dozwolone: własna domena, źródła prawa (ELI, CURIA, EUR-Lex, RF, NBP), serwis siostrzany, analityka Cloudflare.
-  const ok = ['schema\\.org', 'tailwindcss\\.com\\*\\/', own + '\\/', 'eli\\.gov\\.pl\\/', 'curia\\.europa\\.eu\\/', 'eur-lex\\.europa\\.eu\\/', 'rf\\.gov\\.pl\\/', 'www\\.zus\\.pl\\/', 'nbp\\.pl\\/', 'ewidencjasprzedazy\\.pl\\/', 'static\\.cloudflareinsights\\.com', 'cloudflareinsights\\.com'].join('|');
+  const ok = ['schema\\.org', 'tailwindcss\\.com\\*\\/', own + '\\/', 'eli\\.gov\\.pl\\/', 'curia\\.europa\\.eu\\/', 'eur-lex\\.europa\\.eu\\/', 'rf\\.gov\\.pl\\/', 'www\\.zus\\.pl\\/', 'nbp\\.pl\\/', 'ewidencjasprzedazy\\.pl\\/', 'static\\.cloudflareinsights\\.com', 'cloudflareinsights\\.com', 'aiweblifting\\.com', 'storage\\.googleapis\\.com'].join('|');
   const ext = new RegExp(`https?:\\/\\/(?!${ok})[a-z0-9.-]+`, 'i');
   assert.ok(!ext.test(html), 'nieoczekiwany zewnętrzny adres w index.html');
 });
