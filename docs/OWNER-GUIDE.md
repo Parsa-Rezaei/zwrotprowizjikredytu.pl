@@ -135,7 +135,7 @@ Rules: keep the quotes and commas exactly as they are. Links must start with `ht
 
 ### 5b. Advertising – direct deals only
 
-The site has no affiliate or partner links (no loans, credit, brokers or bank offers). Law firms that want to advertise contact you through `/kontakt.html` (WhatsApp/SMS +48 579 139 744). If you sell an ad, agree on it in writing and mark it clearly as „Reklama” – hidden advertising is an unfair market practice under Polish law.
+The site has no affiliate or partner links (no loans, credit, brokers or bank offers). Law firms that want to advertise contact you through `/kontakt.html` (e-mail). If you sell an ad, agree on it in writing and mark it clearly as „Reklama” – hidden advertising is an unfair market practice under Polish law.
 
 ### 5c. Your legal details (required)
 

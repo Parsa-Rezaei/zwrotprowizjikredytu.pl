@@ -97,7 +97,7 @@ test('SEO/GEO: llms.txt, security.txt, 404, kontakt; telefon tylko na /kontakt; 
   assert.ok(new Date(/^Expires: (.+)$/m.exec(sec)[1]) > new Date(), 'security.txt wygasł – przedłuż Expires');
   assert.ok(read('404.html').includes('noindex'), '404.html z noindex');
   const kontakt = read('kontakt.html');
-  assert.ok(kontakt.includes('Reklama i współpraca') && kontakt.includes('+48 579 139 744'), 'kontakt.html: sekcja reklamy i telefon');
+  assert.ok(kontakt.includes('Reklama i współpraca') && kontakt.includes('@') && !kontakt.includes('579'), 'kontakt.html: sekcja reklamy, bez telefonu');
   assert.ok(!/579\s?139\s?744/.test(html), 'numer telefonu nie może być na stronie głównej');
   assert.ok(html.includes('Twoja reklama tutaj') && html.includes('href="/kontakt"'), 'boks reklamowy prowadzi do /kontakt');
   for (const f of ['index.html', 'kontakt.html', '404.html', ...buildPages().map((x) => x.rel)]) assert.ok(!/rel="[^"]*sponsored/.test(read(f)), `link afiliacyjny w ${f}`);
